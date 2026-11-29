@@ -7,9 +7,9 @@ describe('computeAmount', () => {
     expect(computeAmount(1)).toBe(PRODUCT.unitAmount);
   });
 
-  it('multiplies the unit price by the quantity', () => {
-    expect(computeAmount(3)).toBe(PRODUCT.unitAmount * 3);
-    expect(computeAmount(100)).toBe(PRODUCT.unitAmount * 100);
+  it('applies the bundle discount to multi-unit orders', () => {
+    expect(computeAmount(3)).toBe(15930);
+    expect(computeAmount(100)).toBe(531000);
   });
 });
 

@@ -14,7 +14,15 @@ import AddressFields from "@/features/checkout/components/AddressFields";
 import QuantityStepper from "@/components/ui/QuantityStepper";
 import { ApiError, useCreateIntent } from "@/features/checkout/hooks/use-checkout";
 import { shippingAddressSchema, type ShippingAddressInput } from "@/features/shipping";
-import { PRODUCT, computeAmount, formatAmountShort } from "@/lib/config/product";
+import {
+  BUNDLE,
+  PRODUCT,
+  computeAmount,
+  computeDiscount,
+  computeSubtotal,
+  formatAmountShort,
+} from "@/lib/config/product";
+import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
 
 interface PayStepProps {
   // The verified email — the intent is authorized against a fresh verification
@@ -25,9 +33,6 @@ interface PayStepProps {
   // this client-side confirmation on its own. The client secret is minted at pay
   // time and travels back so the parent can confirm the exact intent.
   onPaid: (paymentIntentId: string, clientSecret: string) => void;
-  // Notifies the parent of the current quantity so the confirmation view can
-  // show it. The server remains the amount authority.
-  onQuantityChange?: (quantity: number) => void;
   // The verification is consumed at pay time and is only valid for a short
   // freshness window. If it has expired (or was already spent), create-intent
   // returns `not_verified` — the parent bounces the customer back to re-verify
@@ -74,7 +79,7 @@ const STRIPE_APPEARANCE: Appearance = {
 // exactly once, at pay time, with the server-authoritative total. This replaces
 // the old create-intent-then-reprice path (no more /update-quantity round-trips
 // per quantity change, and no abandoned intents for customers who never pay).
-function PayInner({ email, onPaid, onQuantityChange, onNeedsReverify }: PayStepProps) {
+function PayInner({ email, onPaid, onNeedsReverify }: PayStepProps) {
   const stripe = useStripe();
   const elements = useElements();
   const createIntent = useCreateIntent();
@@ -97,7 +102,6 @@ function PayInner({ email, onPaid, onQuantityChange, onNeedsReverify }: PayStepP
 
   function handleQuantityChange(next: number) {
     setQuantity(next);
-    onQuantityChange?.(next);
     // Pure client-side re-price — the mounted Element just re-renders with the
     // new amount. No server call, no Stripe call.
     elements?.update({ amount: computeAmount(next) });
@@ -172,6 +176,7 @@ function PayInner({ email, onPaid, onQuantityChange, onNeedsReverify }: PayStepP
   }
 
   const total = computeAmount(quantity);
+  const discount = computeDiscount(quantity);
 
   return (
     <FormProvider {...form}>
@@ -183,6 +188,40 @@ function PayInner({ email, onPaid, onQuantityChange, onNeedsReverify }: PayStepP
         <div className="co-card flex items-center justify-between">
           <span className="font-body text-leaf-muted">Quantity</span>
           <QuantityStepper value={quantity} onChange={handleQuantityChange} disabled={submitting} />
+        </div>
+
+        <div className="co-card space-y-3">
+          {quantity < BUNDLE.minQuantity && (
+            <p className="font-body text-sm font-medium text-leaf-accent">
+              Buy {BUNDLE.minQuantity} or more and save {BUNDLE.percentOff}%
+            </p>
+          )}
+          <dl className="space-y-1 font-body text-sm text-leaf-muted">
+            <div className="flex justify-between gap-4">
+              <dt>Subtotal</dt>
+              <dd>{formatAmountShort(computeSubtotal(quantity))}</dd>
+            </div>
+            {discount > 0 && (
+              <div className="flex justify-between gap-4">
+                <dt>Bundle discount (&minus;{BUNDLE.percentOff}%)</dt>
+                <dd>&minus;{formatAmountShort(discount)}</dd>
+              </div>
+            )}
+            <div className="flex justify-between gap-4">
+              <dt>Shipping (worldwide)</dt>
+              <dd>Free</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>Estimated delivery</dt>
+              <dd>{DELIVERY_ESTIMATE}</dd>
+            </div>
+            <div className="flex justify-between gap-4 text-base font-semibold text-ink">
+              <dt>Total</dt>
+              <dd>
+                {formatAmountShort(total)} {PRODUCT.currency}
+              </dd>
+            </div>
+          </dl>
         </div>
 
         <div className="co-card">
@@ -203,12 +242,7 @@ function PayInner({ email, onPaid, onQuantityChange, onNeedsReverify }: PayStepP
   );
 }
 
-export default function PayStep({
-  email,
-  onPaid,
-  onQuantityChange,
-  onNeedsReverify,
-}: PayStepProps) {
+export default function PayStep({ email, onPaid, onNeedsReverify }: PayStepProps) {
   return (
     <Elements
       stripe={getStripe()}
@@ -224,7 +258,6 @@ export default function PayStep({
       <PayInner
         email={email}
         onPaid={onPaid}
-        onQuantityChange={onQuantityChange}
         onNeedsReverify={onNeedsReverify}
       />
     </Elements>

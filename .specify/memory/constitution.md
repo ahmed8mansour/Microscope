@@ -1,6 +1,13 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 2.0.0 → 2.1.0 (2026-11-29)
+Bump rationale: MINOR. Principle I now permits a server-computed bundle discount
+on multi-unit orders.
+Migration impact: none. `orders.amount` already stores the charged total.
+
+Previous report
+---------------
 Version change: 1.0.1 → 2.0.0
 Bump rationale: MAJOR. Principle I (Single-Product Simplicity) is renamed to
 Single-Product Focus and redefined to permit three capabilities it previously
@@ -50,7 +57,8 @@ introduce a second sellable product or a multi-product cart.
 - Permitted as of v2.0.0:
   - **Multiple units** of the single product per order (a quantity selector), with **no
     upper cap** on quantity. The charged amount MUST be computed **server-side** as
-    `unit price × quantity`. Quantity is the *only* client-supplied pricing input and MUST be
+    `unit price × quantity`, less any **bundle discount** that the server derives from the
+    quantity alone (no coupon codes or client-supplied discounts). Quantity is the *only* client-supplied pricing input and MUST be
     validated server-side as a **positive integer (≥ 1)** — the server MUST reject zero,
     negative, or non-integer values and re-price from the server's unit price, so a tampered
     amount can never take effect. (The payment provider's own per-transaction maximum is the
@@ -186,4 +194,4 @@ conflicts, the constitution wins.
 - Runtime and agent development guidance lives in `AGENTS.md` / `CLAUDE.md`; those files
   MUST NOT contradict this constitution.
 
-**Version**: 2.0.0 | **Ratified**: 2026-07-31 | **Last Amended**: 2026-08-09
+**Version**: 2.1.0 | **Ratified**: 2026-07-31 | **Last Amended**: 2026-11-29

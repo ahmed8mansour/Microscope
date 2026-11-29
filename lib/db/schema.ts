@@ -63,13 +63,14 @@ export const orders = pgTable(
       .notNull()
       .references(() => users.id),
     // Minor units (e.g. cents) — precise integer, no rounding drift. Holds the
-    // ORDER TOTAL: `unitAmount × quantity` (feature 005). Kept as the total so
+    // ORDER TOTAL: `computeAmount(quantity)`, i.e. unit price × quantity less any
+    // bundle discount (feature 005). Kept as the total so
     // 003's webhook amount check (event.amount === order.amount) and 004's
     // revenue sums need no change.
     amount: bigint('amount', { mode: 'number' }).notNull(),
     currency: text('currency').notNull(),
     // Units of the single product (feature 005). Positive integer, no upper
-    // cap; `amount` is always `unitAmount × quantity`, both written together.
+    // cap; `amount` is `computeAmount(quantity)`, both written together.
     quantity: integer('quantity').notNull().default(1),
     paymentStatus: text('payment_status').notNull().default('pending'),
     fulfilled: boolean('fulfilled').notNull().default(false),

@@ -232,9 +232,9 @@ export async function recordRetry(orderId: string, newRef: string): Promise<Orde
 }
 
 // Feature 005 (FR-002a). Re-price a still-pending order to a new quantity,
-// recomputing the server-authoritative total (`unitAmount × quantity`) and
+// recomputing the server-authoritative total (`computeAmount`) and
 // writing `quantity` + `amount` together so the invariant
-// `amount === unitAmount × quantity` always holds. Only a `pending` order may
+// `amount === computeAmount(quantity)` holds at write time. Only a `pending` order may
 // be re-priced — a settled order raises `ConflictError`, which the route maps
 // to 409 `not_repriceable` (the intent must not be re-priced once confirming).
 export async function repriceOrder(orderId: string, quantity: number): Promise<Order> {

@@ -96,7 +96,7 @@ export const stripeProvider: PaymentProvider = {
   // states); a succeeded/canceled intent rejects the update with an
   // invalid-request error, which we normalize to `NotRepriceableError` so the
   // route returns 409 rather than a 500. The amount is server-set by the
-  // caller (`unitAmount × quantity`) — never client-supplied.
+  // caller (`computeAmount`) — never client-supplied.
   async updateIntentAmount(providerRef: string, amount: number): Promise<void> {
     const stripe = getClient();
     try {

@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PRODUCT } from '@/lib/config/product';
+import { PRODUCT, computeAmount } from '@/lib/config/product';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
@@ -110,7 +110,7 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent (shipping address)', (
     const { eq } = await import('drizzle-orm');
     const [order] = await db.select().from(orders).where(eq(orders.id, body.orderId));
     expect(order.quantity).toBe(3);
-    expect(order.amount).toBe(PRODUCT.unitAmount * 3);
+    expect(order.amount).toBe(computeAmount(3));
   });
 
   it('accepts a country that is not in the old allow-list (no allow-list now)', async () => {

@@ -11,6 +11,7 @@ import CheckoutHeader from "@/features/checkout/components/CheckoutHeader";
 import CheckoutShowcase from "@/features/checkout/components/CheckoutShowcase";
 import PayStep from "@/features/payment/components/PayStep";
 import { formatPrice } from "@/lib/config/product";
+import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
 import { getWhatsAppSupportUrl } from "@/lib/config/support";
 import { trackFunnelEvent } from "@/features/analytics/lib/track";
 
@@ -29,10 +30,6 @@ function CheckoutFlow() {
 
   const [step, setStep] = useState<Step>(() => (isReturn ? "confirm" : "contact"));
   const [contact, setContact] = useState<ContactInput | null>(null);
-  // Quantity is chosen on the pay step (feature 005) before the intent is
-  // created, so it never triggers a server re-price. Held here so the
-  // confirmation view can show it.
-  const [quantity, setQuantity] = useState(1);
   // Set when the customer is bounced back to the OTP step because their
   // verification expired (or was already spent) at pay time.
   const [reverifyNotice, setReverifyNotice] = useState<string | null>(null);
@@ -157,12 +154,11 @@ function CheckoutFlow() {
           <PayStep
             email={contact.email}
             onPaid={handlePaid}
-            onQuantityChange={setQuantity}
             onNeedsReverify={handleNeedsReverify}
           />
         )}
 
-        {step === "confirm" && <ConfirmView confirm={confirm} quantity={quantity} />}
+        {step === "confirm" && <ConfirmView confirm={confirm} />}
       </div>
       {step === "contact" && <CheckoutShowcase />}
       </div>
@@ -170,13 +166,7 @@ function CheckoutFlow() {
   );
 }
 
-function ConfirmView({
-  confirm,
-  quantity,
-}: {
-  confirm: ReturnType<typeof useConfirm>;
-  quantity: number;
-}) {
+function ConfirmView({ confirm }: { confirm: ReturnType<typeof useConfirm> }) {
   if (confirm.isPending || confirm.isIdle) {
     return <p className="font-body text-ink/70">Confirming your payment&hellip;</p>;
   }
@@ -205,12 +195,13 @@ function ConfirmView({
         <p className="font-body text-ink/70">Your payment was successful.</p>
         <div className="mt-4 space-y-1 text-sm text-ink/70">
           <p>Order: {data.orderId}</p>
-          <p>Quantity: {quantity}</p>
+          {data.quantity !== null && <p>Quantity: {data.quantity}</p>}
           {data.amount !== null && data.currency !== null && (
             <p>
               Amount: {(data.amount / 100).toFixed(2)} {data.currency}
             </p>
           )}
+          <p>Estimated delivery: {DELIVERY_ESTIMATE}</p>
         </div>
         <SupportButton />
       </div>
