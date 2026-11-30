@@ -1,6 +1,15 @@
 <!--
 SYNC IMPACT REPORT
 ==================
+Version change: 2.1.0 → 3.0.0 (2026-11-29)
+Bump rationale: MAJOR. Email OTP verification before payment is removed from
+Principles II and IV. Checkout is a single page; order creation is rate limited
+per IP and a confirmation email is sent after verified payment.
+Migration impact: drizzle/0006 adds `orders.confirmation_sent_at` and
+`checkout_rate_limits`. The unused OTP columns on `users` are kept.
+
+Previous report
+---------------
 Version change: 2.0.0 → 2.1.0 (2026-11-29)
 Bump rationale: MINOR. Principle I now permits a server-computed bundle discount
 on multi-unit orders.
@@ -90,12 +99,12 @@ exists to prevent.
 ### II. Conversion-First Experience
 
 Product and UI decisions MUST prioritize conversion over feature breadth. The purchase
-path (Landing → Contact + OTP → Payment → Success) MUST stay short, fast, and low-friction.
+path (Landing → Checkout → Success) MUST stay short, fast, and low-friction.
 
 - The landing page MUST be optimized for conversion (clear hero, product imagery, benefits,
   social proof, and CTA) and MUST load fast.
 - Friction added to the funnel (fields, steps, confirmations) MUST have an explicit
-  conversion or data-quality justification; OTP verification is the one mandated gate.
+  conversion or data-quality justification.
 
 **Rationale**: A single-product store lives or dies by conversion rate; every added step
 costs sales unless it demonstrably earns its place.
@@ -127,7 +136,8 @@ security- or money-relevant decision.
 - Secrets (Stripe keys, Supabase service keys, webhook secrets) MUST live in environment
   variables and MUST NOT be committed or exposed to the client.
 - Dashboard routes MUST be protected (password protection is sufficient for MVP).
-- Email ownership MUST be verified via OTP before a customer may proceed to payment.
+- Order creation MUST be rate limited per client IP. Email ownership is not verified before
+  payment; a confirmation email is sent after verified payment.
 
 **Rationale**: The spec mandates zero trust in the client and explicit protection of admin
 and payment surfaces; these are the minimum bar for a store that handles real payments.
@@ -162,7 +172,7 @@ The MVP MUST be built on the mandated stack; substitutions require an amendment.
 - Hosting: Vercel + Supabase Cloud. Analytics: Google Analytics, Stripe Dashboard, and the
   internal dashboard.
 - Structure: feature-based modules under `features/`, shared services under `lib/` (stripe,
-  supabase, validations, payments, otp), and a component hierarchy under `components/`.
+  supabase, validations, payments), and a component hierarchy under `components/`.
 
 Payment statuses tracked by the system MUST be limited to: `Pending`, `Success`, `Failed`,
 and `Refunded`. `Fulfilled` is NOT a payment status — it is a separate, business-level
@@ -194,4 +204,4 @@ conflicts, the constitution wins.
 - Runtime and agent development guidance lives in `AGENTS.md` / `CLAUDE.md`; those files
   MUST NOT contradict this constitution.
 
-**Version**: 2.1.0 | **Ratified**: 2026-07-31 | **Last Amended**: 2026-11-29
+**Version**: 3.0.0 | **Ratified**: 2026-07-31 | **Last Amended**: 2026-11-29

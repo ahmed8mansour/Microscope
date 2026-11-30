@@ -3,15 +3,10 @@ import 'server-only';
 import { loginSchema } from '@/features/admin/schemas/login.schema';
 import { login } from '@/features/admin/services/login.service';
 import { setSessionCookieHeader } from '@/lib/auth';
+import { clientIp } from '@/lib/http/client-ip';
 import { errorResponse, parseJsonBody } from '../_lib/respond';
 
 export const runtime = 'nodejs';
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return request.headers.get('x-real-ip') ?? 'unknown';
-}
 
 // POST /api/admin/login — see specs/004-admin-dashboard-analytics/contracts/admin-auth-api.md
 export async function POST(request: Request): Promise<Response> {

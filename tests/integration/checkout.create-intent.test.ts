@@ -1,4 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { computeAmount } from '@/lib/config/product';
 
 const hasDb = Boolean(process.env.DATABASE_URL);
 
@@ -21,7 +22,6 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent', () => {
   let db: typeof import('@/lib/db').db;
   let users: typeof import('@/lib/db/schema').users;
   let orders: typeof import('@/lib/db/schema').orders;
-  let userRepo: typeof import('@/features/checkout/data/user.repository');
   let POST: typeof import('@/app/api/checkout/create-intent/route').POST;
   const createdUserIds: string[] = [];
   const createdOrderIds: string[] = [];
@@ -29,93 +29,68 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent', () => {
   beforeEach(async () => {
     ({ db } = await import('@/lib/db'));
     ({ users, orders } = await import('@/lib/db/schema'));
-    userRepo = await import('@/features/checkout/data/user.repository');
     ({ POST } = await import('@/app/api/checkout/create-intent/route'));
   });
 
   afterAll(async () => {
     if (!hasDb) return;
     const { inArray } = await import('drizzle-orm');
+    const { shippingAddresses } = await import('@/lib/db/schema');
+    if (createdOrderIds.length) {
+      await db.delete(shippingAddresses).where(inArray(shippingAddresses.orderId, createdOrderIds));
+    }
     if (createdOrderIds.length) await db.delete(orders).where(inArray(orders.id, createdOrderIds));
     if (createdUserIds.length) await db.delete(users).where(inArray(users.id, createdUserIds));
   });
 
-  function req(body: unknown) {
+  const address = {
+    recipientName: 'Jane Doe',
+    country: 'AU',
+    state: 'VIC',
+    city: 'Melbourne',
+    line1: '123 Example St',
+    postalCode: '3000',
+  };
+
+  function req(body: unknown, ip = `test-${Math.random()}`) {
     return new Request('http://localhost/api/checkout/create-intent', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
       body: JSON.stringify(body),
     });
   }
 
-  // `verifiedAt` controls freshness: 'fresh' (just now), 'stale' (older than
-  // the 15-min window), or null (never verified this checkout).
-  async function makeUser(verifiedAt: 'fresh' | 'stale' | null) {
-    const email = `intent-${Date.now()}-${Math.random()}@example.com`;
-    const user = await userRepo.createOrFindUser(email, '+15551234567');
-    createdUserIds.push(user.id);
-    if (verifiedAt !== null) {
-      const { eq } = await import('drizzle-orm');
-      const at =
-        verifiedAt === 'fresh'
-          ? new Date()
-          : new Date(Date.now() - 30 * 60_000); // 30 min ago — beyond the window
-      await db.update(users).set({ verified: true, verifiedAt: at }).where(eq(users.id, user.id));
-    }
-    return { email, id: user.id };
+  function body(extra: Record<string, unknown> = {}) {
+    return {
+      email: `intent-${Date.now()}-${Math.random()}@example.com`,
+      whatsapp: '+15551234567',
+      shippingAddress: address,
+      quantity: 1,
+      ...extra,
+    };
   }
 
-  it('rejects with 403 when the user was never verified this checkout', async () => {
-    const { email } = await makeUser(null);
-    const res = await POST(req({ email }));
-    expect(res.status).toBe(403);
-  });
-
-  it('rejects with 403 when the verification is stale (past the freshness window)', async () => {
-    const { email } = await makeUser('stale');
-    const res = await POST(req({ email }));
-    expect(res.status).toBe(403);
-  });
-
-  it('consumes the verification — a second intent without re-verifying is rejected', async () => {
-    const { email } = await makeUser('fresh');
-
-    const first = await POST(req({ email }));
-    expect(first.status).toBe(200);
-    createdOrderIds.push((await first.json()).orderId);
-
-    // No new OTP was issued, so the verification is now spent.
-    const second = await POST(req({ email }));
-    expect(second.status).toBe(403);
-  });
-
-  it('creates a pending order + intent for a freshly verified user and returns a client secret', async () => {
-    const { email } = await makeUser('fresh');
-    const res = await POST(req({ email }));
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.clientSecret).toMatch(/^pi_mock_\d+_\d+_secret$/);
-    expect(body.orderId).toBeTruthy();
-    createdOrderIds.push(body.orderId);
-
+  async function track(res: Response) {
+    const { orderId } = await res.json();
+    createdOrderIds.push(orderId);
     const { eq } = await import('drizzle-orm');
-    const [order] = await db.select().from(orders).where(eq(orders.id, body.orderId));
+    const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
+    createdUserIds.push(order.userId);
+    return order;
+  }
+
+  it('creates a pending order + intent for a new customer, with no verification step', async () => {
+    const res = await POST(req(body()));
+    expect(res.status).toBe(200);
+    const order = await track(res);
     expect(order.paymentStatus).toBe('pending');
-    expect(order.amount).toBe(8900);
+    expect(order.amount).toBe(computeAmount(1));
     expect(order.currency).toBe('AUD');
     expect(order.stripePaymentIntentId).toMatch(/^pi_mock_\d+_\d+$/);
   });
 
-  it('ignores a client-supplied amount and uses the server price', async () => {
-    const { email } = await makeUser('fresh');
-    const res = await POST(
-      new Request('http://localhost/api/checkout/create-intent', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, amount: 1 }),
-      })
-    );
-    // Strict schema rejects the unexpected field outright.
+  it('rejects a client-supplied amount', async () => {
+    const res = await POST(req(body({ amount: 1 })));
     expect(res.status).toBe(400);
   });
 
@@ -123,4 +98,14 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent', () => {
     const res = await POST(req({ email: 'not-an-email' }));
     expect(res.status).toBe(400);
   });
+
+  it('returns 429 on the sixth attempt from one IP', async () => {
+    const ip = `limit-${Date.now()}`;
+    for (let i = 0; i < 5; i++) {
+      const res = await POST(req(body(), ip));
+      expect(res.status).toBe(200);
+      await track(res);
+    }
+    expect((await POST(req(body(), ip))).status).toBe(429);
+  }, 30_000);
 });

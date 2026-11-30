@@ -1,7 +1,9 @@
 import 'server-only';
 
 import { createIntentRequestSchema } from '@/features/checkout/schemas/checkout.schema';
-import { getUserByEmail, consumeFreshVerification } from '@/features/checkout/data/user.repository';
+import { createOrFindUser } from '@/features/checkout/data/user.repository';
+import { consumeOrderAttempt } from '@/features/checkout/data/rate-limit.repository';
+import { clientIp } from '@/lib/http/client-ip';
 import { createOrder, attachPaymentReference, ConflictError } from '@/features/orders';
 import { createSnapshot } from '@/features/shipping/data/shipping-address.repository';
 import { normalizeAddress } from '@/features/shipping';
@@ -19,29 +21,27 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) {
     return errorResponse(400, 'invalid_input', parsed.error.issues.map((i) => i.message).join('; '));
   }
-  const { email, shippingAddress, quantity } = parsed.data;
+  const { email, whatsapp, shippingAddress, quantity } = parsed.data;
+
+  // Checked before any order or customer write.
+  if (!(await consumeOrderAttempt(clientIp(request)))) {
+    return errorResponse(
+      429,
+      'rate_limited',
+      'Too many attempts, please try again in a few minutes'
+    );
+  }
 
   // No ships-to allow-list or postal-format gate anymore: the Zod schema above
   // is the only address check (Places autocomplete keeps real input clean).
 
-  const user = await getUserByEmail(email);
-  if (!user) {
-    return errorResponse(403, 'not_verified', 'Email must be verified before payment');
-  }
+  const user = await createOrFindUser(email, whatsapp);
 
   // Zod-only structural validation (checked above) plus deterministic
   // normalization — no external validation provider. The supplier order is
   // placed manually from the copy-ready panel, so the stored snapshot just
   // needs to be clean and AliExpress-field-shaped (FR-006/FR-007).
   const normalized = normalizeAddress(shippingAddress);
-
-  // Per-checkout verification (spec 002/003): authorize this payment only if
-  // the email was verified fresh this checkout, and consume it so a later
-  // purchase must re-verify. Server-side only; never a client flag.
-  const authorized = await consumeFreshVerification(user.id);
-  if (!authorized) {
-    return errorResponse(403, 'not_verified', 'Email must be verified before payment');
-  }
 
   try {
     // Server-authoritative price (FR-002): the total is derived from the
@@ -57,8 +57,9 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     // Per-order address snapshot (FR-006/FR-007) — normalized values; the
-    // recipient phone is the customer's WhatsApp number.
-    await createSnapshot(order.id, normalized, user.whatsapp ?? null);
+    // recipient phone is the WhatsApp number submitted with this order (a
+    // returning customer's stored record may hold an older one).
+    await createSnapshot(order.id, normalized, whatsapp);
 
     const intent = await createPaymentIntent({
       orderId: order.id,

@@ -2,4 +2,4 @@
 // checkout, terms and page metadata never disagree.
 export const SHIPPING_LABEL = 'Free worldwide shipping';
 
-export const DELIVERY_ESTIMATE = '7–15 business days';
+export const DELIVERY_ESTIMATE = '7 business days';

@@ -54,20 +54,15 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent (shipping address)', (
   function req(body: unknown) {
     return new Request('http://localhost/api/checkout/create-intent', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': `test-${Math.random()}` },
       body: JSON.stringify(body),
     });
   }
 
-  async function makeVerifiedUser() {
+  async function makeCustomer() {
     const email = `addr-${Date.now()}-${Math.random()}@example.com`;
     const user = await userRepo.createOrFindUser(email, '+15551234567');
     createdUserIds.push(user.id);
-    const { eq } = await import('drizzle-orm');
-    await db
-      .update(users)
-      .set({ verified: true, verifiedAt: new Date() })
-      .where(eq(users.id, user.id));
     return { email, id: user.id };
   }
 
@@ -77,9 +72,9 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent (shipping address)', (
   }
 
   it('creates an order + normalized snapshot for a valid address', async () => {
-    const { email } = await makeVerifiedUser();
+    const { email } = await makeCustomer();
 
-    const res = await POST(req({ email, shippingAddress: ADDRESS, quantity: 1 }));
+    const res = await POST(req({ email, whatsapp: '+15551234567', shippingAddress: ADDRESS, quantity: 1 }));
     expect(res.status).toBe(200);
     const body = await res.json();
     createdOrderIds.push(body.orderId);
@@ -100,9 +95,9 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent (shipping address)', (
   });
 
   it('prices the order from the chosen quantity (server-authoritative)', async () => {
-    const { email } = await makeVerifiedUser();
+    const { email } = await makeCustomer();
 
-    const res = await POST(req({ email, shippingAddress: ADDRESS, quantity: 3 }));
+    const res = await POST(req({ email, whatsapp: '+15551234567', shippingAddress: ADDRESS, quantity: 3 }));
     expect(res.status).toBe(200);
     const body = await res.json();
     createdOrderIds.push(body.orderId);
@@ -114,9 +109,9 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent (shipping address)', (
   });
 
   it('accepts a country that is not in the old allow-list (no allow-list now)', async () => {
-    const { email } = await makeVerifiedUser();
+    const { email } = await makeCustomer();
     const res = await POST(
-      req({ email, shippingAddress: { ...ADDRESS, country: 'DE' }, quantity: 1 })
+      req({ email, whatsapp: '+15551234567', shippingAddress: { ...ADDRESS, country: 'DE' }, quantity: 1 })
     );
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -124,25 +119,25 @@ describe.skipIf(!hasDb)('POST /api/checkout/create-intent (shipping address)', (
   });
 
   it('rejects an unknown country code with 400 (Zod structural floor)', async () => {
-    const { email, id } = await makeVerifiedUser();
+    const { email, id } = await makeCustomer();
     const res = await POST(
-      req({ email, shippingAddress: { ...ADDRESS, country: 'ZZ' }, quantity: 1 })
+      req({ email, whatsapp: '+15551234567', shippingAddress: { ...ADDRESS, country: 'ZZ' }, quantity: 1 })
     );
     expect(res.status).toBe(400);
     expect(await orderCountForUser(id)).toHaveLength(0);
   });
 
   it('rejects a malformed body (missing required field) with 400', async () => {
-    const { email } = await makeVerifiedUser();
+    const { email } = await makeCustomer();
     const noName = { ...ADDRESS } as Partial<typeof ADDRESS>;
     delete noName.recipientName;
-    const res = await POST(req({ email, shippingAddress: noName, quantity: 1 }));
+    const res = await POST(req({ email, whatsapp: '+15551234567', shippingAddress: noName, quantity: 1 }));
     expect(res.status).toBe(400);
   });
 
   it('rejects a request with no quantity with 400', async () => {
-    const { email } = await makeVerifiedUser();
-    const res = await POST(req({ email, shippingAddress: ADDRESS }));
+    const { email } = await makeCustomer();
+    const res = await POST(req({ email, whatsapp: '+15551234567', shippingAddress: ADDRESS }));
     expect(res.status).toBe(400);
   });
 });

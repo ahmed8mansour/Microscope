@@ -88,6 +88,8 @@ export const orders = pgTable(
     // admin refund 90-day eligibility window. See
     // specs/004-admin-dashboard-analytics/data-model.md.
     paidAt: timestamp('paid_at', { withTimezone: true }),
+    // Claimed when the order confirmation email is sent, so it goes out once.
+    confirmationSentAt: timestamp('confirmation_sent_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
@@ -305,4 +307,16 @@ export const adminAuthAttempts = pgTable(
       .$onUpdate(() => new Date()),
   },
   (t) => [check('admin_auth_attempts_count_check', sql`${t.attemptCount} >= 0`)]
+).enableRLS();
+
+// Order-creation rate limit — one row per client IP (fixed window).
+// RLS is enabled with no policies: server-only Drizzle access.
+export const checkoutRateLimits = pgTable(
+  'checkout_rate_limits',
+  {
+    ip: text('ip').primaryKey(),
+    attemptCount: integer('attempt_count').notNull().default(0),
+    windowStart: timestamp('window_start', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check('checkout_rate_limits_count_check', sql`${t.attemptCount} >= 0`)]
 ).enableRLS();

@@ -827,3 +827,12 @@ body {
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
 }
+
+/* Single-page checkout: tighter sizes so the page stays short. 16px field text
+   is kept so iOS does not zoom on focus. */
+.co-compact .co-card { border-radius: 20px; padding: 16px; }
+.co-compact .co-label { margin-bottom: 4px; font-size: 14px; }
+.co-compact .co-field { height: 48px; padding: 0 14px; border-radius: 12px; font-size: 16px; }
+.co-compact .co-btn { height: 52px; border-radius: 12px; font-size: 17px; }
+.co-compact .co-step { width: 36px; height: 36px; font-size: 18px; }
+.co-heading { margin-bottom: 8px; font-size: 16px; font-weight: 600; color: var(--leaf-ink); }

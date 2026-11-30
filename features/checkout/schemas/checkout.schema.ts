@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { OTP_POLICY } from '../domain/otp';
 import { shippingAddressSchema } from '@/features/shipping';
 
 export const emailSchema = z.email();
@@ -10,19 +9,6 @@ export const contactSchema = z.object({
   whatsapp: whatsappSchema,
 });
 export type ContactInput = z.infer<typeof contactSchema>;
-
-export const otpCodeSchema = z
-  .string()
-  .regex(
-    new RegExp(`^\\d{${OTP_POLICY.codeLength}}$`),
-    `code must be ${OTP_POLICY.codeLength} digits`
-  );
-
-export const verifyOtpSchema = z.object({
-  email: emailSchema,
-  code: otpCodeSchema,
-});
-export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
 
 // Strict: a client-supplied amount (or any other unexpected field) fails
 // validation rather than being silently accepted or stripped — the payable
@@ -36,6 +22,7 @@ export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
 export const createIntentRequestSchema = z
   .object({
     email: emailSchema,
+    whatsapp: whatsappSchema,
     shippingAddress: shippingAddressSchema,
     quantity: z.number().int().min(1),
   })

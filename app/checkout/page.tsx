@@ -2,20 +2,12 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import ContactForm from "@/features/checkout/components/ContactForm";
-import OtpForm from "@/features/checkout/components/OtpForm";
-import { useSendOtp, useVerifyOtp } from "@/features/checkout/hooks/use-checkout";
 import { useConfirm } from "@/features/payment/hooks/use-confirm";
-import type { ContactInput } from "@/features/checkout/schemas/checkout.schema";
+import CheckoutForm from "@/features/checkout/components/CheckoutForm";
 import CheckoutHeader from "@/features/checkout/components/CheckoutHeader";
-import CheckoutShowcase from "@/features/checkout/components/CheckoutShowcase";
-import PayStep from "@/features/payment/components/PayStep";
-import { formatPrice } from "@/lib/config/product";
 import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
 import { getWhatsAppSupportUrl } from "@/lib/config/support";
 import { trackFunnelEvent } from "@/features/analytics/lib/track";
-
-type Step = "contact" | "otp" | "pay" | "confirm";
 
 function CheckoutFlow() {
   const searchParams = useSearchParams();
@@ -28,140 +20,52 @@ function CheckoutFlow() {
   const returnSecret = searchParams.get("payment_intent_client_secret");
   const isReturn = Boolean(returnPI && returnSecret);
 
-  const [step, setStep] = useState<Step>(() => (isReturn ? "confirm" : "contact"));
-  const [contact, setContact] = useState<ContactInput | null>(null);
-  // Set when the customer is bounced back to the OTP step because their
-  // verification expired (or was already spent) at pay time.
-  const [reverifyNotice, setReverifyNotice] = useState<string | null>(null);
-
-  const sendOtp = useSendOtp();
-  const verifyOtp = useVerifyOtp();
+  const [step, setStep] = useState<"checkout" | "confirm">(() => (isReturn ? "confirm" : "checkout"));
   const confirm = useConfirm();
 
-  // On a 3-D Secure return, confirm server-side and strip the secret from the
-  // address bar so it doesn't linger in history. Runs once; no setState here
-  // (the step was already initialised to "confirm" above).
-  const handledReturn = useRef(false);
+  // Runs once. On a 3-D Secure return, confirm server-side and strip the secret
+  // from the address bar so it doesn't linger in history. Otherwise record that
+  // the checkout (payment) page was presented (FR-027).
+  const handledLoad = useRef(false);
   useEffect(() => {
-    if (handledReturn.current || !isReturn || !returnPI || !returnSecret) return;
-    handledReturn.current = true;
-    confirm.mutate({ paymentIntentId: returnPI, clientSecret: returnSecret });
-    window.history.replaceState(null, "", "/checkout");
+    if (handledLoad.current) return;
+    handledLoad.current = true;
+    if (isReturn && returnPI && returnSecret) {
+      confirm.mutate({ paymentIntentId: returnPI, clientSecret: returnSecret });
+      window.history.replaceState(null, "", "/checkout");
+    } else {
+      trackFunnelEvent("payment");
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function handleContactSubmit(input: ContactInput) {
-    setContact(input);
-    setReverifyNotice(null);
-    sendOtp.mutate(input, { onSuccess: () => setStep("otp") });
-  }
-
-  function handleVerifySubmit(code: string) {
-    if (!contact) return;
-    verifyOtp.mutate(
-      { email: contact.email, code },
-      {
-        onSuccess: () => {
-          setReverifyNotice(null);
-          setStep("pay");
-          // Funnel: pay step presented (FR-027). The address + quantity + card
-          // now live on one screen; the intent is created when they pay.
-          trackFunnelEvent("payment");
-        },
-      }
-    );
-  }
-
-  function handleResend() {
-    if (!contact) return;
-    sendOtp.mutate(contact);
-  }
-
-  // Pay-time verification expired (or was already consumed): re-send a fresh
-  // code and drop the customer back on the OTP step with an explanation, rather
-  // than dead-ending them on the pay screen.
-  function handleNeedsReverify() {
-    if (!contact) return;
-    sendOtp.mutate(contact);
-    setReverifyNotice(
-      "Your verification expired for security. We've sent a new code — enter it to finish paying."
-    );
-    setStep("otp");
-  }
-
   // Inline confirmation (no redirect): server-verify before showing success —
-  // never trust the client-side result on its own. The client secret is minted
-  // at pay time (PayStep) and travels in the POST body (via useConfirm), not the
-  // URL.
+  // never trust the client-side result on its own. The client secret travels in
+  // the POST body (via useConfirm), not the URL.
   function handlePaid(paymentIntentId: string, clientSecret: string) {
     setStep("confirm");
+    window.scrollTo(0, 0);
     confirm.mutate({ paymentIntentId, clientSecret });
   }
 
   return (
-    <main className="leaf-scope leaf-tint-mint relative min-h-dvh flex items-center justify-center px-6 pb-16 pt-28">
+    <main
+      className={`leaf-scope leaf-tint-mint relative min-h-dvh px-4 pt-24 md:px-6 ${
+        step === "checkout" ? "pb-28 lg:pb-8" : "flex items-center justify-center pb-16"
+      }`}
+    >
       <CheckoutHeader />
-      {/* Contact step on large screens: two columns (form left, microscope
-          showcase right). Every other step: one centred column. */}
-      <div
-        className={
-          step === "contact"
-            ? "w-full max-w-md lg:max-w-[1180px] lg:grid lg:grid-cols-[560px_minmax(0,1fr)] lg:items-center lg:gap-20"
-            : "w-full max-w-md"
-        }
-      >
-      <div className="w-full text-center lg:max-w-[560px]">
-        <h1 className={`text-h2 text-ink mb-2 ${step === "contact" ? "lg:mb-4 lg:text-left lg:!text-[clamp(64px,6.4vw,92px)] lg:!leading-none" : ""}`}>Checkout</h1>
-        {/* Product summary card — the same line as before, in a card. */}
-        <div className={`mx-auto mb-8 inline-flex ${step === "contact" ? "lg:hidden" : ""} items-center gap-3 rounded-full border border-[color:var(--leaf-card-border)] bg-white px-4 py-2 shadow-[var(--leaf-card-shadow)]`}>
-          <span className="inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-leaf-chip text-leaf-accent">
-            <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="m7.5 4.27 9 5.15" />
-              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-              <path d="m3.3 7 8.7 5 8.7-5" />
-              <path d="M12 22V12" />
-            </svg>
-          </span>
-          <p className="font-body text-ink/80">The Field Microscope &mdash; {formatPrice()}</p>
+      {step === "checkout" ? (
+        <div className="mx-auto w-full max-w-xl lg:max-w-5xl">
+          <h1 className="mb-3 font-display text-2xl text-ink">Checkout</h1>
+          <CheckoutForm onPaid={handlePaid} />
         </div>
-        {step === "contact" && (
-          <p className="mb-10 hidden text-left font-body text-[21px] text-leaf-muted lg:block">
-            The Field Microscope &mdash; {formatPrice()}
-          </p>
-        )}
-
-        {step === "contact" && (
-          <ContactForm
-            onSubmit={handleContactSubmit}
-            submitting={sendOtp.isPending}
-            serverError={sendOtp.isError ? sendOtp.error.message : null}
-          />
-        )}
-
-        {step === "otp" && contact && (
-          <OtpForm
-            email={contact.email}
-            onSubmit={handleVerifySubmit}
-            onResend={handleResend}
-            submitting={verifyOtp.isPending}
-            resending={sendOtp.isPending}
-            serverError={verifyOtp.isError ? verifyOtp.error.message : null}
-            notice={reverifyNotice}
-          />
-        )}
-
-        {step === "pay" && contact && (
-          <PayStep
-            email={contact.email}
-            onPaid={handlePaid}
-            onNeedsReverify={handleNeedsReverify}
-          />
-        )}
-
-        {step === "confirm" && <ConfirmView confirm={confirm} />}
-      </div>
-      {step === "contact" && <CheckoutShowcase />}
-      </div>
+      ) : (
+        <div className="w-full max-w-md text-center">
+          <h1 className="text-h2 text-ink mb-6">Checkout</h1>
+          <ConfirmView confirm={confirm} />
+        </div>
+      )}
     </main>
   );
 }
@@ -202,6 +106,7 @@ function ConfirmView({ confirm }: { confirm: ReturnType<typeof useConfirm> }) {
             </p>
           )}
           <p>Estimated delivery: {DELIVERY_ESTIMATE}</p>
+          <p>A confirmation email is on its way.</p>
         </div>
         <SupportButton />
       </div>

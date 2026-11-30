@@ -1,6 +1,8 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NormalizedWebhookEvent } from '@/lib/payments/types';
 
+vi.mock('@/lib/email/sendgrid', () => ({ sendOrderConfirmationEmail: vi.fn() }));
+
 const hasDb = Boolean(process.env.DATABASE_URL);
 
 const parseWebhookEvent = vi.fn<(rawBody: string, signature: string) => Promise<NormalizedWebhookEvent>>();

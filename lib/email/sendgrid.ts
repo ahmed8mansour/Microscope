@@ -1,10 +1,11 @@
 import 'server-only';
 
 import sgMail from '@sendgrid/mail';
+import { buildOrderConfirmationEmail, type OrderConfirmation } from './order-confirmation';
 
 export class EmailSendError extends Error {
   constructor(cause: unknown) {
-    super('Failed to send verification email');
+    super('Failed to send email');
     this.name = 'EmailSendError';
     this.cause = cause;
   }
@@ -27,18 +28,15 @@ function ensureConfigured(): { fromEmail: string } {
   return { fromEmail };
 }
 
-// FR-005. Success is measured at "send accepted by SendGrid" — inbox
-// delivery is outside this system's control (SC-003).
-export async function sendOtpEmail(to: string, code: string): Promise<void> {
+// Success is measured at "send accepted by SendGrid" — inbox delivery (and
+// bounces) are visible in SendGrid's activity log, not here.
+export async function sendOrderConfirmationEmail(
+  to: string,
+  order: OrderConfirmation
+): Promise<void> {
   const { fromEmail } = ensureConfigured();
   try {
-    await sgMail.send({
-      to,
-      from: fromEmail,
-      subject: 'Your verification code',
-      text: `Your verification code is ${code}. It expires in 10 minutes.`,
-      html: `<p>Your verification code is <strong>${code}</strong>. It expires in 10 minutes.</p>`,
-    });
+    await sgMail.send({ to, from: fromEmail, ...buildOrderConfirmationEmail(order) });
   } catch (err) {
     throw new EmailSendError(err);
   }

@@ -1,6 +1,8 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NormalizedPaymentSnapshot } from '@/lib/payments/types';
 
+vi.mock('@/lib/email/sendgrid', () => ({ sendOrderConfirmationEmail: vi.fn() }));
+
 const hasDb = Boolean(process.env.DATABASE_URL);
 
 const getPaymentSnapshot = vi.fn<(providerRef: string) => Promise<NormalizedPaymentSnapshot>>();
