@@ -7,7 +7,7 @@ export type OrderRow = InferSelectModel<typeof orders>;
 export interface Order {
   id: string;
   userId: string;
-  amount: number; // order total = unitAmount × quantity (minor units)
+  amount: number; // order total after any bundle discount (minor units)
   currency: string;
   quantity: number; // units of the single product (feature 005)
   paymentStatus: PaymentStatus;

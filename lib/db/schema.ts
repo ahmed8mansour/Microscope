@@ -63,13 +63,14 @@ export const orders = pgTable(
       .notNull()
       .references(() => users.id),
     // Minor units (e.g. cents) — precise integer, no rounding drift. Holds the
-    // ORDER TOTAL: `unitAmount × quantity` (feature 005). Kept as the total so
+    // ORDER TOTAL: `computeAmount(quantity)`, i.e. unit price × quantity less any
+    // bundle discount (feature 005). Kept as the total so
     // 003's webhook amount check (event.amount === order.amount) and 004's
     // revenue sums need no change.
     amount: bigint('amount', { mode: 'number' }).notNull(),
     currency: text('currency').notNull(),
     // Units of the single product (feature 005). Positive integer, no upper
-    // cap; `amount` is always `unitAmount × quantity`, both written together.
+    // cap; `amount` is `computeAmount(quantity)`, both written together.
     quantity: integer('quantity').notNull().default(1),
     paymentStatus: text('payment_status').notNull().default('pending'),
     fulfilled: boolean('fulfilled').notNull().default(false),
@@ -87,6 +88,8 @@ export const orders = pgTable(
     // admin refund 90-day eligibility window. See
     // specs/004-admin-dashboard-analytics/data-model.md.
     paidAt: timestamp('paid_at', { withTimezone: true }),
+    // Claimed when the order confirmation email is sent, so it goes out once.
+    confirmationSentAt: timestamp('confirmation_sent_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
@@ -304,4 +307,16 @@ export const adminAuthAttempts = pgTable(
       .$onUpdate(() => new Date()),
   },
   (t) => [check('admin_auth_attempts_count_check', sql`${t.attemptCount} >= 0`)]
+).enableRLS();
+
+// Order-creation rate limit — one row per client IP (fixed window).
+// RLS is enabled with no policies: server-only Drizzle access.
+export const checkoutRateLimits = pgTable(
+  'checkout_rate_limits',
+  {
+    ip: text('ip').primaryKey(),
+    attemptCount: integer('attempt_count').notNull().default(0),
+    windowStart: timestamp('window_start', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [check('checkout_rate_limits_count_check', sql`${t.attemptCount} >= 0`)]
 ).enableRLS();

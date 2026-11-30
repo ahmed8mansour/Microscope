@@ -3,7 +3,8 @@
 import Eyebrow from "@/components/ui/Eyebrow";
 import CTAButton from "@/components/ui/CTAButton";
 import { useReveal } from "@/lib/useReveal";
-import { formatPrice, formatPriceShort } from "@/lib/config/product";
+import { BUNDLE, formatPrice, formatPriceShort } from "@/lib/config/product";
+import { DELIVERY_ESTIMATE, SHIPPING_LABEL } from "@/lib/config/shipping";
 import Creature from "@/components/ui/Creature";
 
 // Preview burst: small cell shapes drifting out from behind the button on a
@@ -87,9 +88,11 @@ export default function Offer() {
           <p className="text-ink text-2xl md:text-3xl font-semibold">
             {formatPrice()}
           </p>
-          {/* <p>Free shipping &mdash; Australia-wide</p>
-          <p>3&ndash;5 day delivery</p>
-          <p>30-day return, no questions</p> */}
+          <p>
+            Buy {BUNDLE.minQuantity} or more and save {BUNDLE.percentOff}%
+          </p>
+          <p>{SHIPPING_LABEL}</p>
+          <p>Delivery in {DELIVERY_ESTIMATE}</p>
         </div>
 
         {/* Viewfinder brackets + cell burst are decorative and sit behind /

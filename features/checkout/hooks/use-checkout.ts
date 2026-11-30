@@ -8,8 +8,7 @@ interface ApiErrorBody {
 }
 
 // Carries the server's error `code` (e.g. "not_verified") alongside the
-// message, so callers can branch on the specific failure — the re-verify
-// fallback needs to tell `not_verified` apart from a generic error.
+// message, so callers can branch on a specific failure.
 export class ApiError extends Error {
   readonly code: string | null;
   constructor(message: string, code: string | null) {
@@ -35,24 +34,11 @@ async function postJson<T>(url: string, body: unknown): Promise<T> {
   return data;
 }
 
-export function useSendOtp() {
-  return useMutation({
-    mutationFn: (input: { email: string; whatsapp: string }) =>
-      postJson<{ ok: true }>("/api/checkout/send-otp", input),
-  });
-}
-
-export function useVerifyOtp() {
-  return useMutation({
-    mutationFn: (input: { email: string; code: string }) =>
-      postJson<{ verified: true }>("/api/checkout/verify-otp", input),
-  });
-}
-
 export function useCreateIntent() {
   return useMutation({
     mutationFn: (input: {
       email: string;
+      whatsapp: string;
       shippingAddress: ShippingAddressInput;
       quantity: number;
     }) =>

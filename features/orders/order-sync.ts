@@ -12,6 +12,7 @@ import { hasProcessed, recordEvent, type WebhookEventOutcome } from './data/webh
 import { classifyEventKind } from './domain/webhook-classification';
 import type { NormalizedWebhookEvent } from '@/lib/payments/types';
 import { recordConversion } from '@/features/analytics';
+import { sendConfirmationOnce } from './confirmation';
 
 export { classifyEventKind } from './domain/webhook-classification';
 
@@ -86,6 +87,13 @@ export async function reconcile(
         await recordConversion(updated.id);
       } catch (analyticsErr) {
         console.error('[order-sync] recordConversion failed (non-fatal):', analyticsErr);
+      }
+      // Best-effort for the same reason: an email problem must never look like
+      // a failed payment.
+      try {
+        await sendConfirmationOnce(updated.id);
+      } catch (emailErr) {
+        console.error('[order-sync] confirmation email failed (non-fatal):', emailErr);
       }
     }
     return { order: updated, flagged: false, stale: false };

@@ -13,10 +13,17 @@ interface SuccessView {
   orderId: string | null;
   amount: number | null;
   currency: string | null;
+  quantity: number | null;
 }
 
 function notFoundView(): Response {
-  const view: SuccessView = { status: 'not_found', orderId: null, amount: null, currency: null };
+  const view: SuccessView = {
+    status: 'not_found',
+    orderId: null,
+    amount: null,
+    currency: null,
+    quantity: null,
+  };
   return Response.json(view, { status: 404 });
 }
 
@@ -58,6 +65,7 @@ export async function POST(request: Request): Promise<Response> {
       orderId: result.order.id,
       amount: result.order.amount,
       currency: result.order.currency,
+      quantity: result.order.quantity,
     };
     return Response.json(view);
   } catch (err) {

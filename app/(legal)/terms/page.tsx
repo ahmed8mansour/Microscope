@@ -4,6 +4,8 @@ import {
   getWhatsAppSupportUrl,
   getWhatsAppSupportNumber,
 } from "@/lib/config/support";
+import { BUNDLE } from "@/lib/config/product";
+import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions — The Field Microscope",
@@ -18,7 +20,7 @@ export default function TermsPage() {
   return (
     <article>
       <h1 className="text-h2 font-display mb-2">Terms &amp; Conditions</h1>
-      <p className="text-caption text-ink/50 mb-10">Last updated: 10 August 2026</p>
+      <p className="text-caption text-ink/50 mb-10">Last updated: 29 November 2026</p>
 
       <div className="legal-prose">
         <p>
@@ -38,9 +40,11 @@ export default function TermsPage() {
         <h2>The product and price</h2>
         <p>
           We sell the Field Microscope for <strong>AUD&nbsp;$59.00</strong> per
-          unit. Prices are shown in Australian dollars (AUD). We may update the
-          price or product details at any time, but changes will not affect an
-          order we have already accepted.
+          unit. Orders of {BUNDLE.minQuantity} or more units receive{" "}
+          {BUNDLE.percentOff}% off the order total. Prices are shown in
+          Australian dollars (AUD). We may update the price or product details at
+          any time, but changes will not affect an order we have already
+          accepted.
         </p>
 
         <h2>Orders and payment</h2>
@@ -55,10 +59,11 @@ export default function TermsPage() {
 
         <h2>Shipping</h2>
         <p>
-          We ship to a wide range of countries. Delivery times vary depending on
-          your location and can take some time, so please allow for this when
-          ordering. Any customs charges, duties, or import taxes that may apply
-          in your country are your responsibility.
+          We ship worldwide, and shipping is free. Estimated delivery is{" "}
+          {DELIVERY_ESTIMATE}. This is an estimate, and delivery can take longer
+          depending on your location, carriers and customs. Any customs charges,
+          duties, or import taxes that may apply in your country are your
+          responsibility.
         </p>
 
         <h2>Your consumer rights</h2>

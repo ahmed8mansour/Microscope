@@ -11,6 +11,7 @@ interface ConfirmResponse {
   orderId: string | null;
   amount: number | null;
   currency: string | null;
+  quantity: number | null;
 }
 
 async function postJson<T>(url: string, body: unknown): Promise<T> {

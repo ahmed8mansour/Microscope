@@ -30,7 +30,7 @@ export default function PrivacyPage() {
         <h2>Information we collect</h2>
         <p>When you shop with us, we may collect:</p>
         <ul>
-          <li>Your email address (used to verify your purchase and send your order details).</li>
+          <li>Your email address (used to send your order details).</li>
           <li>Your WhatsApp or phone number (used to contact you about your order).</li>
           <li>Your shipping address (used to deliver your order).</li>
           <li>Your order details (what you bought and when).</li>

@@ -43,6 +43,13 @@
       "when": 1786269171133,
       "tag": "0005_quantity_shipping_fulfillment",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795987416889,
+      "tag": "0006_checkout_email_rate_limit",
+      "breakpoints": true
     }
   ]
 }
