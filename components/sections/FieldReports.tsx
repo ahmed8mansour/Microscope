@@ -27,11 +27,11 @@ const testimonials = [
   },
 ];
 
-// Card tilt, tape tilt and a different crop of the leaf photo for each card.
+// Card tilt, tape tilt and an AI picture per card. These are not customers' photos: keep the label.
 const looks = [
-  { tilt: "-2deg", tape: "-3deg", photoTilt: "5deg", crop: { size: "320%", pos: "18% 82%" } },
-  { tilt: "1.4deg", tape: "2deg", photoTilt: "-4deg", crop: { size: "240%", pos: "78% 35%" } },
-  { tilt: "-1.2deg", tape: "-2deg", photoTilt: "3deg", crop: { size: "280%", pos: "45% 10%" } },
+  { tilt: "-2deg", tape: "-3deg", photoTilt: "5deg", photo: "05" },
+  { tilt: "1.4deg", tape: "2deg", photoTilt: "-4deg", photo: "06" },
+  { tilt: "-1.2deg", tape: "-2deg", photoTilt: "3deg", photo: "13" },
 ];
 
 const ICON = {
@@ -108,20 +108,17 @@ export default function FieldReports() {
                     &mdash; {t.name}
                   </p>
 
-                  {/* polaroid: the site's leaf photo, cropped differently per card */}
+                  {/* polaroid */}
                   <div
-                    aria-hidden
-                    className="absolute -bottom-6 -right-1 h-[120px] w-[108px] bg-white p-[7px] pb-[26px] shadow-[0_10px_22px_-10px_rgba(12,59,51,0.55)] md:-right-5"
+                    className="absolute -bottom-6 -right-1 w-[120px] bg-white p-[7px] pb-1 shadow-[0_10px_22px_-10px_rgba(12,59,51,0.55)] md:-right-5"
                     style={{ rotate: look.photoTilt }}
                   >
                     <div
-                      className="h-full w-full"
-                      style={{
-                        backgroundImage: "url(/images/specimens/stage-1.jpeg)",
-                        backgroundSize: look.crop.size,
-                        backgroundPosition: look.crop.pos,
-                      }}
+                      aria-hidden
+                      className="h-[96px] w-full bg-cover bg-center"
+                      style={{ backgroundImage: `url(/images/wall/img-${look.photo}.jpg)` }}
                     />
+                    <p className="mt-1 text-center font-utility text-[10px] text-leaf-muted">AI illustration</p>
                   </div>
                 </article>
               </div>

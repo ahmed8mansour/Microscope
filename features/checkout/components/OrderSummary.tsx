@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import QuantityStepper from "@/components/ui/QuantityStepper";
 import {
   BUNDLE,
@@ -43,6 +44,7 @@ export default function OrderSummary({ quantity, onQuantityChange, disabled }: O
       </button>
 
       <div id="order-summary-body" className={`${open ? "mt-4 block" : "hidden"} space-y-3 lg:mt-0 lg:block`}>
+        <h2 className="hidden font-display text-2xl text-ink lg:block">Your adventure</h2>
         <div className="flex items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -93,6 +95,23 @@ export default function OrderSummary({ quantity, onQuantityChange, disabled }: O
             <dd>{total}</dd>
           </div>
         </dl>
+
+        {/* large screens only, so the summary stays short on phones */}
+        <div className="hidden lg:block">
+          <p className="text-caption mb-2 text-leaf-accent-ink">THINGS TO LOOK AT FIRST</p>
+          <ul className="grid grid-cols-3 gap-2">
+            {[
+              { file: "01", label: "salt!" },
+              { file: "09", label: "sand" },
+              { file: "05", label: "grass" },
+            ].map((p) => (
+              <li key={p.file} className="relative aspect-[3/4] overflow-hidden rounded-xl">
+                <Image src={`/images/wall/img-${p.file}.jpg`} alt="" fill sizes="120px" className="object-cover" />
+                <span className="nb-hand absolute bottom-1 left-2 text-[20px]" style={{ color: "#fff", textShadow: "0 1px 4px #000" }}>{p.label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );

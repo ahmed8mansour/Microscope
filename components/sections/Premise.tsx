@@ -4,6 +4,7 @@ import Eyebrow from "@/components/ui/Eyebrow";
 import { useReveal } from "@/lib/useReveal";
 import { HandCircle } from "@/components/ui/NotebookDecor";
 import Creature from "@/components/ui/Creature";
+import FeaturedReview from "@/components/sections/FeaturedReview";
 
 const BADGE =
   "leaf-drift absolute flex h-14 w-14 md:h-16 md:w-16 items-center justify-center rounded-full border border-[color:var(--leaf-card-border)] bg-[color:var(--leaf-chip)] text-leaf-accent shadow-[var(--leaf-card-shadow)]";
@@ -93,6 +94,7 @@ export default function Premise() {
               world are simply too small to notice. A microscope isn&rsquo;t a
               science tool &mdash; it&rsquo;s permission to look closer.
             </p>
+            <FeaturedReview />
             <p aria-hidden className="nb-hand mt-6 hidden -rotate-[5deg] text-[34px] lg:block">Look closer</p>
           </div>
         </div>

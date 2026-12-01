@@ -57,7 +57,18 @@ function CheckoutFlow() {
       <CheckoutHeader />
       {step === "checkout" ? (
         <div className="mx-auto w-full max-w-xl lg:max-w-5xl">
-          <h1 className="mb-3 font-display text-2xl text-ink">Checkout</h1>
+          <ol aria-label="Progress" className="mb-4 flex items-center gap-4 font-body text-sm text-leaf-muted">
+            {["Details", "Pay", "Wonder!"].map((label, i) => (
+              <li key={label} aria-current={i === 0 ? "step" : undefined} className="flex items-center gap-2 aria-[current]:font-semibold aria-[current]:text-ink">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-leaf-accent/50 bg-white">{i + 1}</span>
+                {label}
+              </li>
+            ))}
+          </ol>
+          <p className="text-caption mb-2 text-leaf-accent-ink">CHECKOUT &middot; NEARLY THERE</p>
+          <h1 className="mb-5 font-display text-3xl text-ink lg:text-5xl">
+            Almost time to <em className="text-[#C2410C]">look closer.</em>
+          </h1>
           <CheckoutForm onPaid={handlePaid} />
         </div>
       ) : (

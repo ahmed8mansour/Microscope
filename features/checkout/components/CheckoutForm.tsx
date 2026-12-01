@@ -69,6 +69,17 @@ interface CheckoutFormProps {
 // Element is mounted with just mode/amount/currency, quantity changes are a
 // client-side `elements.update`, and the order + intent are created once, at
 // pay time, with the server-computed total.
+function StepHeading({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <h2 className="mb-3 flex items-center gap-3 font-display text-xl text-ink">
+      <span aria-hidden className="inline-flex h-8 w-8 flex-none items-center justify-center rounded-full bg-leaf-accent font-body text-sm text-white">
+        {n}
+      </span>
+      {children}
+    </h2>
+  );
+}
+
 function CheckoutFields({ onPaid }: CheckoutFormProps) {
   const stripe = useStripe();
   const elements = useElements();
@@ -183,7 +194,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
         className="co-compact grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-6"
       >
         {/* First in the DOM so it sits on top on phones; right column on large screens. */}
-        <aside className="lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1">
+        <aside className="lg:col-start-2 lg:row-start-1">
           <OrderSummary quantity={quantity} onQuantityChange={handleQuantityChange} disabled={submitting} />
 
           {/* One Pay button: a bar fixed to the bottom on phones, under the summary on large screens. */}
@@ -201,7 +212,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
 
         <div className="space-y-3 text-left lg:col-start-1 lg:row-start-1">
           <section className="co-card">
-            <h2 className="co-heading font-body">Contact</h2>
+            <StepHeading n={1}>Who is the explorer?</StepHeading>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="email" className="co-label">
@@ -236,12 +247,12 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
           </section>
 
           <section className="co-card">
-            <h2 className="co-heading font-body">Shipping</h2>
+            <StepHeading n={2}>Where should it land?</StepHeading>
             <AddressFields />
           </section>
 
           <section className="co-card">
-            <h2 className="co-heading font-body">Payment</h2>
+            <StepHeading n={3}>Pay</StepHeading>
             <PaymentElement options={{ layout: "tabs" }} />
           </section>
         </div>

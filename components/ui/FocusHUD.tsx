@@ -1,21 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { specimenState } from "@/lib/specimenState";
-import { specimenJourney } from "@/lib/config/specimens";
-
-// Numeric magnification per stage (null if a stage omits one).
-const MAGS = specimenJourney.map((s) => {
-  const n = parseFloat(s.magnification ?? "");
-  return Number.isFinite(n) ? n : null;
-});
 
 /**
- * The focus-wheel HUD. A small fixed dial that rotates in proportion to the
- * specimen-journey progress (like turning a microscope's focus wheel) with a
- * live magnification readout that ticks 20×→…→200×. Reads the shared
- * `specimenState` every frame (no React re-renders) and only shows while the
- * journey is pinned on screen. Off under reduced motion.
+ * The focus-wheel HUD. A small fixed dial that turns like a microscope's focus
+ * wheel as the page scrolls, reading 1× to 200× like the left ruler. Hidden over
+ * the hero, on phones, and under reduced motion. No React re-renders per frame.
  */
 export default function FocusHUD() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -30,26 +20,19 @@ export default function FocusHUD() {
     let raf = 0;
     let shown = 0; // eased 0→1 visibility
     const loop = () => {
-      const st = specimenState;
-      shown += ((st.active ? 1 : 0) - shown) * 0.1;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      shown += ((window.scrollY > window.innerHeight * 0.6 ? 1 : 0) - shown) * 0.1;
 
       if (wrapRef.current) {
         wrapRef.current.style.opacity = shown.toFixed(3);
         wrapRef.current.style.transform = `translateY(${((1 - shown) * 12).toFixed(1)}px)`;
       }
       if (wheelRef.current) {
-        wheelRef.current.style.transform = `rotate(${(st.g * 90).toFixed(2)}deg)`;
+        wheelRef.current.style.transform = `rotate(${(p * 360).toFixed(2)}deg)`;
       }
       if (numRef.current) {
-        const g = st.g;
-        const i = Math.max(0, Math.min(Math.floor(g), MAGS.length - 1));
-        const j = Math.min(i + 1, MAGS.length - 1);
-        const a = MAGS[i];
-        const b = MAGS[j];
-        let val: number | null = null;
-        if (a != null && b != null) val = Math.round(a + (b - a) * (g - i));
-        else if (a != null) val = a;
-        numRef.current.textContent = val != null ? String(val) : String(st.index + 1);
+        numRef.current.textContent = String(Math.round(1 + p * 199));
       }
       raf = requestAnimationFrame(loop);
     };
@@ -65,11 +48,11 @@ export default function FocusHUD() {
     <div
       ref={wrapRef}
       aria-hidden
-      className="fixed z-40 pointer-events-none bottom-5 right-5 md:bottom-8 md:right-8"
+      className="fixed z-40 pointer-events-none hidden md:block bottom-8 right-8"
       style={{ opacity: 0 }}
     >
       <div
-        className="relative grid place-items-center scale-[0.82] md:scale-100 origin-bottom-right"
+        className="relative grid place-items-center rounded-full bg-[#0C3B33]/90"
         style={{ width: 92, height: 92 }}
       >
         <svg
@@ -103,7 +86,7 @@ export default function FocusHUD() {
 
         <div className="relative text-center leading-none">
           <span className="font-utility text-white text-lg font-semibold tabular-nums">
-            <span ref={numRef}>{MAGS[0] ?? 1}</span>
+            <span ref={numRef}>1</span>
             <span className="text-mauve-300">×</span>
           </span>
           <span className="block font-utility text-[9px] tracking-[0.22em] text-white/45 mt-1">

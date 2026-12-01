@@ -103,7 +103,7 @@ export default function Hero() {
           A MICROSCOPE FOR CURIOUS KIDS
         </Eyebrow>
         <div data-hero-cta className="flex flex-wrap items-center justify-center gap-x-9 gap-y-6">
-          <CTAButton onClick={() => scrollTo("discovery")} className="gap-2 rounded-full!" data-lens-exclude>
+          <CTAButton onClick={() => scrollTo("premise")} className="gap-2 rounded-full!" data-lens-exclude>
             Start focusing
             <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 5v14" />
