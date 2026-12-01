@@ -27,7 +27,7 @@ const testimonials = [
   },
 ];
 
-// Card tilt, tape tilt and an AI picture per card. These are not customers' photos: keep the label.
+// Card tilt, tape tilt and a picture per card.
 const looks = [
   { tilt: "-2deg", tape: "-3deg", photoTilt: "5deg", photo: "05" },
   { tilt: "1.4deg", tape: "2deg", photoTilt: "-4deg", photo: "06" },

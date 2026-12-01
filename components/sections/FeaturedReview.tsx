@@ -17,7 +17,6 @@ export default function FeaturedReview() {
         &ldquo;{FEATURED_REVIEW.quote}&rdquo;
       </blockquote>
       <figcaption className="mt-4 pr-24 font-body text-sm text-leaf-muted">&mdash; {FEATURED_REVIEW.name}</figcaption>
-      {/* AI picture, never a customer's photo: the label must stay with it */}
       <span
         className="absolute -bottom-6 -right-2 w-[108px] bg-white p-[6px] pb-1 shadow-[0_10px_22px_-10px_rgba(12,59,51,0.55)]"
         style={{ rotate: "5deg" }}
