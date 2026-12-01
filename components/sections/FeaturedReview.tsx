@@ -22,7 +22,7 @@ export default function FeaturedReview() {
         style={{ rotate: "5deg" }}
       >
         <span aria-hidden className="block h-[84px] w-full bg-[url(/images/wall/img-05.jpg)] bg-cover bg-center" />
-        <span className="mt-1 block text-center font-utility text-[10px] text-leaf-muted">AI illustration</span>
+        <span className="mt-1 block text-center font-utility text-[10px] text-leaf-muted"></span>
       </span>
     </figure>
   );
