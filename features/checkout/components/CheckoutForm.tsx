@@ -10,7 +10,8 @@ import { PRODUCT, computeAmount, formatAmountShort } from "@/lib/config/product"
 import { contactSchema, type ContactInput } from "../schemas/checkout.schema";
 import { useCreateIntent } from "../hooks/use-checkout";
 import AddressFields from "./AddressFields";
-import OrderSummary from "./OrderSummary";
+import OrderSummary, { LookPhotos } from "./OrderSummary";
+import TrustBlock from "./TrustBlock";
 
 type CheckoutValues = ContactInput & ShippingAddressInput;
 
@@ -195,6 +196,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
       >
         {/* First in the DOM so it sits on top on phones; right column on large screens. */}
         <aside className="lg:col-start-2 lg:row-start-1">
+          <TrustBlock compact className="mb-2" />
           <OrderSummary quantity={quantity} onQuantityChange={handleQuantityChange} disabled={submitting} />
 
           {/* One Pay button: a bar fixed to the bottom on phones, under the summary on large screens. */}
@@ -208,6 +210,8 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
               {submitting ? "Processing…" : `Pay ${formatAmountShort(total)} ${PRODUCT.currency}`}
             </button>
           </div>
+          <TrustBlock className="mt-3 hidden lg:block" />
+          <LookPhotos />
         </aside>
 
         <div className="space-y-3 text-left lg:col-start-1 lg:row-start-1">
@@ -255,6 +259,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
             <StepHeading n={3}>Pay</StepHeading>
             <PaymentElement options={{ layout: "tabs" }} />
           </section>
+          <TrustBlock className="lg:hidden" />
         </div>
       </form>
     </FormProvider>

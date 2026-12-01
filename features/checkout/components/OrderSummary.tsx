@@ -95,24 +95,28 @@ export default function OrderSummary({ quantity, onQuantityChange, disabled }: O
             <dd>{total}</dd>
           </div>
         </dl>
-
-        {/* large screens only, so the summary stays short on phones */}
-        <div className="hidden lg:block">
-          <p className="text-caption mb-2 text-leaf-accent-ink">THINGS TO LOOK AT FIRST</p>
-          <ul className="grid grid-cols-3 gap-2">
-            {[
-              { file: "01", label: "salt!" },
-              { file: "09", label: "sand" },
-              { file: "05", label: "grass" },
-            ].map((p) => (
-              <li key={p.file} className="relative aspect-[3/4] overflow-hidden rounded-xl">
-                <Image src={`/images/wall/img-${p.file}.jpg`} alt="" fill sizes="120px" className="object-cover" />
-                <span className="nb-hand absolute bottom-1 left-2 text-[20px]" style={{ color: "#fff", textShadow: "0 1px 4px #000" }}>{p.label}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
+    </div>
+  );
+}
+
+// Large screens only, so the page stays short on phones.
+export function LookPhotos() {
+  return (
+    <div className="mt-4 hidden text-left lg:block">
+      <p className="text-caption mb-2 text-leaf-accent-ink">THINGS TO LOOK AT FIRST</p>
+      <ul className="grid grid-cols-3 gap-2">
+        {[
+          { file: "01", label: "salt!" },
+          { file: "09", label: "sand" },
+          { file: "05", label: "grass" },
+        ].map((p) => (
+          <li key={p.file} className="relative aspect-[3/4] overflow-hidden rounded-xl">
+            <Image src={`/images/wall/img-${p.file}.jpg`} alt="" fill sizes="120px" className="object-cover" />
+            <span className="nb-hand absolute bottom-1 left-2 text-[20px]" style={{ color: "#fff", textShadow: "0 1px 4px #000" }}>{p.label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
