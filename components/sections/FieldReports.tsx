@@ -118,7 +118,6 @@ export default function FieldReports() {
                       className="h-[96px] w-full bg-cover bg-center"
                       style={{ backgroundImage: `url(/images/wall/img-${look.photo}.jpg)` }}
                     />
-                    <p className="mt-1 text-center font-utility text-[10px] text-leaf-muted">AI illustration</p>
                   </div>
                 </article>
               </div>
