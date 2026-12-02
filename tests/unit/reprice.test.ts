@@ -8,8 +8,8 @@ describe('computeAmount', () => {
   });
 
   it('applies the bundle discount to multi-unit orders', () => {
-    expect(computeAmount(3)).toBe(15930);
-    expect(computeAmount(100)).toBe(531000);
+    expect(computeAmount(3)).toBe(16560);
+    expect(computeAmount(100)).toBe(552000);
   });
 });
 

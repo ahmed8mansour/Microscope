@@ -6,14 +6,14 @@
 // amount from the request body (FR-002/FR-002a), not from this module being
 // unimportable by client code.
 export const PRODUCT = {
-  unitAmount: 5900, // AUD 59.00 per unit, integer minor units (cents)
+  unitAmount: 6900, // AUD 69.00 per unit, integer minor units (cents)
   currency: 'AUD',
 } as const;
 
 // Bundle offer: order `minQuantity` or more and the whole order is discounted.
 export const BUNDLE = {
-  minQuantity: 2,
-  percentOff: 10,
+  minQuantity: 3,
+  percentOff: 20,
 } as const;
 
 // Order value before any bundle discount.
@@ -34,14 +34,14 @@ export function computeAmount(quantity: number): number {
   return computeSubtotal(quantity) - computeDiscount(quantity);
 }
 
-// Human-readable unit price for display, e.g. "$59 AUD". Matches the existing
+// Human-readable unit price for display, e.g. "$69 AUD". Matches the existing
 // landing/checkout copy style (no decimals for a whole-dollar amount).
 export function formatPrice(): string {
   return `${formatPriceShort()} ${PRODUCT.currency}`;
 }
 
-// Short form without the currency code, e.g. "$59" — for tight UI like a
-// button label where the fuller "$59 AUD" reads as clutter.
+// Short form without the currency code, e.g. "$69" — for tight UI like a
+// button label where the fuller "$69 AUD" reads as clutter.
 export function formatPriceShort(): string {
   return `$${formatMinorUnits(PRODUCT.unitAmount)}`;
 }

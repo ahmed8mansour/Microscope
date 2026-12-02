@@ -20,7 +20,7 @@ export default function TermsPage() {
   return (
     <article>
       <h1 className="text-h2 font-display mb-2">Terms &amp; Conditions</h1>
-      <p className="text-caption text-ink/50 mb-10">Last updated: 29 November 2026</p>
+      <p className="text-caption text-ink/50 mb-10">Last updated: 2 December 2026</p>
 
       <div className="legal-prose">
         <p>
@@ -39,7 +39,7 @@ export default function TermsPage() {
 
         <h2>The product and price</h2>
         <p>
-          We sell the Field Microscope for <strong>AUD&nbsp;$59.00</strong> per
+          We sell the Field Microscope for <strong>AUD&nbsp;$69.00</strong> per
           unit. Orders of {BUNDLE.minQuantity} or more units receive{" "}
           {BUNDLE.percentOff}% off the order total. Prices are shown in
           Australian dollars (AUD). We may update the price or product details at
