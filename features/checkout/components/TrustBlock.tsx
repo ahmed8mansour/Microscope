@@ -3,9 +3,9 @@
 import { useSyncExternalStore } from "react";
 import { SHIPPING_LABEL, estimatedArrival } from "@/lib/config/shipping";
 
-// confirmed: false keeps the rating row OFF published builds (it shows in `npm run dev`).
+// confirmed: true because the owner confirmed (2 Dec 2026): 4.7/5 and 320 families sold. Set false to hide it on published builds.
 // Set true only once 4.7/5 and "hundreds of families" can be backed by real orders and reviews.
-const RATING = { confirmed: false, score: "4.7/5", line: "Join hundreds of happy families" };
+const RATING = { confirmed: true, score: "4.7/5", line: "Join hundreds of happy families" };
 
 const POINTS = [
   SHIPPING_LABEL,
