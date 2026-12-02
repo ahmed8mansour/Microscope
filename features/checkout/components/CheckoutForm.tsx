@@ -7,6 +7,7 @@ import type { Appearance } from "@stripe/stripe-js";
 import { getStripe } from "@/features/payment/lib/stripe-client";
 import { shippingAddressSchema, type ShippingAddressInput } from "@/features/shipping";
 import { PRODUCT, computeAmount, formatAmountShort } from "@/lib/config/product";
+import { DEFAULT_QUANTITY } from "@/lib/config/checkout";
 import { contactSchema, type ContactInput } from "../schemas/checkout.schema";
 import { useCreateIntent } from "../hooks/use-checkout";
 import AddressFields from "./AddressFields";
@@ -104,7 +105,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
     formState: { errors },
   } = form;
 
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(DEFAULT_QUANTITY);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -272,7 +273,7 @@ export default function CheckoutForm({ onPaid }: CheckoutFormProps) {
       stripe={getStripe()}
       options={{
         mode: "payment",
-        amount: computeAmount(1),
+        amount: computeAmount(DEFAULT_QUANTITY),
         // Stripe expects a lowercase ISO currency code here.
         currency: PRODUCT.currency.toLowerCase(),
         appearance: STRIPE_APPEARANCE,
