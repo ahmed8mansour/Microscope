@@ -60,7 +60,6 @@ export default function TrustBlock({ className = "", compact = false }: { classN
             <span aria-hidden className="mr-2 text-[#F28C28]">★★★★★</span>
             {RATING.score}
             <span className="block">{RATING.line}</span>
-            {process.env.NODE_ENV === "production" && <span className="block text-[10px] font-normal text-leaf-muted">AI illustrations</span>}
           </span>
         </div>
       )}
