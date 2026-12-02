@@ -3,7 +3,7 @@
 import Eyebrow from "@/components/ui/Eyebrow";
 import CTAButton from "@/components/ui/CTAButton";
 import { useReveal } from "@/lib/useReveal";
-import { BUNDLE, formatPrice, formatPriceShort } from "@/lib/config/product";
+import { BUNDLE, bundleTotal, computeDiscount, formatAmountShort, formatPrice, formatPriceShort } from "@/lib/config/product";
 import { DELIVERY_ESTIMATE, SHIPPING_LABEL } from "@/lib/config/shipping";
 import Creature from "@/components/ui/Creature";
 
@@ -89,7 +89,8 @@ export default function Offer() {
             {formatPrice()}
           </p>
           <p>
-            Buy {BUNDLE.minQuantity} or more and save {BUNDLE.percentOff}%
+            Buy {BUNDLE.minQuantity} and pay just {formatAmountShort(bundleTotal())}
+            {" "}— {formatAmountShort(computeDiscount(BUNDLE.minQuantity))} discount
           </p>
           <p>{SHIPPING_LABEL}</p>
           <p>Delivery in {DELIVERY_ESTIMATE}</p>

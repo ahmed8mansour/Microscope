@@ -56,3 +56,8 @@ function formatMinorUnits(amountMinor: number): string {
   const value = amountMinor / 100;
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
+
+// Order total at the bundle threshold, e.g. what "buy 3" costs.
+export function bundleTotal(): number {
+  return computeAmount(BUNDLE.minQuantity);
+}

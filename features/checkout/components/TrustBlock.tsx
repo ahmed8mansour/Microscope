@@ -41,14 +41,26 @@ export default function TrustBlock({ className = "", compact = false }: { classN
       {showRating && (
         <div className={`${CARD} flex items-center justify-center gap-3`}>
           <span aria-hidden className="flex -space-x-2">
-            {["#E9C3A0", "#C99A77", "#8E5F47", "#F1D0BC", "#B57A5E"].map((c) => (
-              <span key={c} className="h-6 w-6 rounded-full border-2 border-white" style={{ background: c }} />
+            {/* AI faces cropped from the library: published builds label them (below) */}
+            {[
+              ["07", "50% 26%"],
+              ["08", "66% 36%"],
+              ["19", "38% 30%"],
+              ["18", "62% 42%"],
+              ["02", "70% 30%"],
+            ].map(([file, pos]) => (
+              <span
+                key={file}
+                className="h-7 w-7 rounded-full border-2 border-white bg-no-repeat"
+                style={{ backgroundImage: `url(/images/wall/img-${file}.jpg)`, backgroundSize: "300%", backgroundPosition: pos }}
+              />
             ))}
           </span>
           <span className="text-center leading-tight">
             <span aria-hidden className="mr-2 text-[#F28C28]">★★★★★</span>
             {RATING.score}
             <span className="block">{RATING.line}</span>
+            {process.env.NODE_ENV === "production" && <span className="block text-[10px] font-normal text-leaf-muted">AI illustrations</span>}
           </span>
         </div>
       )}

@@ -10,6 +10,7 @@ import {
   computeDiscount,
   computeSubtotal,
   formatAmountShort,
+  bundleTotal,
   formatPrice,
 } from "@/lib/config/product";
 import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
@@ -67,7 +68,8 @@ export default function OrderSummary({ quantity, onQuantityChange, disabled }: O
 
         {quantity < BUNDLE.minQuantity && (
           <p className="co-banner !py-2 font-body text-sm">
-            Buy {BUNDLE.minQuantity} or more and save {BUNDLE.percentOff}%
+            Buy {BUNDLE.minQuantity} and pay just {formatAmountShort(bundleTotal())} —{" "}
+            {formatAmountShort(computeDiscount(BUNDLE.minQuantity))} discount
           </p>
         )}
 
