@@ -17,7 +17,7 @@ export default function PrivacyPage() {
   return (
     <article>
       <h1 className="text-h2 font-display mb-2">Privacy Policy</h1>
-      <p className="text-caption text-ink/50 mb-10">Last updated: 10 August 2026</p>
+      <p className="text-caption text-ink/50 mb-10">Last updated: 4 December 2026</p>
 
       <div className="legal-prose">
         <p>
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <li>Your WhatsApp or phone number (used to contact you about your order).</li>
           <li>Your shipping address (used to deliver your order).</li>
           <li>Your order details (what you bought and when).</li>
-          <li>Basic, anonymous usage information that helps us understand how the site is performing.</li>
+          <li>Usage information that helps us understand how the site and our advertising are performing.</li>
         </ul>
 
         <h2>How we use your information</h2>
@@ -46,9 +46,9 @@ export default function PrivacyPage() {
           <li>Keep the store secure and working properly.</li>
         </ul>
         <p>
-          <strong>We never sell your personal information</strong>, and we do
-          not use it for anything beyond running the store and fulfilling your
-          order.
+          <strong>We never sell your personal information</strong>. We use it to
+          run the store, fulfil your order, and measure and improve our
+          advertising as described below.
         </p>
 
         <h2>Payment information</h2>
@@ -76,8 +76,34 @@ export default function PrivacyPage() {
         <h2>Cookies</h2>
         <p>
           We use a small number of cookies to keep the site working and to
-          measure, in an anonymous way, how it is used. You can control cookies
-          through your browser settings.
+          measure how it is used. We also use third-party advertising cookies,
+          described below. You can control cookies through your browser
+          settings.
+        </p>
+
+        <h2>Advertising and the Meta Pixel</h2>
+        <p>
+          We use the Meta Pixel, a tracking tool from Meta Platforms (Facebook
+          and Instagram). It sets cookies and sends Meta information about your
+          visit: your IP address, browser and device details, the pages you view,
+          and actions such as viewing the product, choosing to buy, starting
+          checkout and completing a purchase (including the order value and an
+          order reference). Meta may also collect details you enter in forms on
+          our site, such as your email or phone number, in a hashed form, to
+          match your visit to a Meta account.
+        </p>
+        <p>
+          We use this to measure our ads and to show them to people who are
+          likely to be interested. Meta may link this information to your account
+          and use it under its own{" "}
+          <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </a>
+          . You can manage this in your{" "}
+          <a href="https://www.facebook.com/adpreferences" target="_blank" rel="noopener noreferrer">
+            Meta ad preferences
+          </a>
+          , or block it with your browser settings or an ad blocker.
         </p>
 
         <h2>Contact us</h2>

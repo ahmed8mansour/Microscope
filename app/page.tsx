@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import SmoothScrollProvider from "@/components/ui/SmoothScrollProvider";
 import CursorLens from "@/components/ui/CursorLens";
@@ -18,6 +18,9 @@ import DayStory from "@/components/sections/DayStory";
 import Compare from "@/components/sections/Compare";
 import FieldGuide from "@/components/sections/FieldGuide";
 import { trackFunnelEvent } from "@/features/analytics/lib/track";
+import { trackPixel } from "@/lib/pixel";
+import { computeAmount, PRODUCT } from "@/lib/config/product";
+import { DEFAULT_QUANTITY } from "@/lib/config/checkout";
 
 const ProductScene = dynamic(() => import("@/components/scene/ProductScene"), {
   ssr: false,
@@ -28,6 +31,23 @@ export default function Home() {
   // or delays the landing page.
   useEffect(() => {
     trackFunnelEvent("entry");
+  }, []);
+
+  // Meta Pixel. There is no cart, so a click on any buy link (they all lead to
+  // checkout with DEFAULT_QUANTITY selected) counts as AddToCart.
+  const viewed = useRef(false);
+  useEffect(() => {
+    if (!viewed.current) {
+      viewed.current = true;
+      trackPixel("ViewContent", PRODUCT.unitAmount);
+    }
+    const onClick = (e: MouseEvent) => {
+      if ((e.target as Element).closest('a[href="/checkout"]')) {
+        trackPixel("AddToCart", computeAmount(DEFAULT_QUANTITY));
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
   }, []);
 
   return (

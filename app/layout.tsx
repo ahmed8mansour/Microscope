@@ -3,6 +3,7 @@ import { caveat, fraunces, instrumentSans, jetbrainsMono } from "./fonts";
 import { Analytics } from "@vercel/analytics/next";
 import QueryProvider from "@/components/providers/QueryProvider";
 import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
+import { MetaPixelNoScript, MetaPixelScript } from "@/components/MetaPixel";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -38,7 +39,12 @@ export default function RootLayout({
       data-theme="dark"
       className={`${fraunces.variable} ${instrumentSans.variable} ${jetbrainsMono.variable} ${caveat.variable}`}
     >
+      <head>
+        <MetaPixelScript />
+      </head>
       <body className="antialiased">
+        {/* In body: an <img> is not valid HTML inside a <head> noscript */}
+        <MetaPixelNoScript />
         <QueryProvider>
           {children}
           <Analytics />

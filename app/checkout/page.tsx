@@ -8,6 +8,9 @@ import CheckoutHeader from "@/features/checkout/components/CheckoutHeader";
 import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
 import { getWhatsAppSupportUrl } from "@/lib/config/support";
 import { trackFunnelEvent } from "@/features/analytics/lib/track";
+import { trackPixel, trackPurchaseOnce } from "@/lib/pixel";
+import { computeAmount } from "@/lib/config/product";
+import { DEFAULT_QUANTITY } from "@/lib/config/checkout";
 
 function CheckoutFlow() {
   const searchParams = useSearchParams();
@@ -33,11 +36,23 @@ function CheckoutFlow() {
     if (isReturn && returnPI && returnSecret) {
       confirm.mutate({ paymentIntentId: returnPI, clientSecret: returnSecret });
       window.history.replaceState(null, "", "/checkout");
+      // Only now that the secret is out of the URL (see lib/pixel).
+      window.__loadMetaPixel?.();
     } else {
       trackFunnelEvent("payment");
+      trackPixel("InitiateCheckout", computeAmount(DEFAULT_QUANTITY));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Purchase uses the server-verified amount, never the client's total.
+  const paid = confirm.data;
+  useEffect(() => {
+    if (paid?.status !== "success") return;
+    if (paid.orderId && paid.amount !== null && paid.currency !== null) {
+      trackPurchaseOnce(paid.orderId, paid.amount, paid.currency);
+    }
+  }, [paid]);
 
   // Inline confirmation (no redirect): server-verify before showing success —
   // never trust the client-side result on its own. The client secret travels in
