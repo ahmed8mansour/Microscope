@@ -93,6 +93,12 @@ export default function PrivacyPage() {
           match your visit to a Meta account.
         </p>
         <p>
+          When you complete a purchase, our server also sends Meta the order
+          value and reference, your IP address, browser details and Meta cookie
+          identifiers, and your email, phone number, name, city, state, postcode
+          and country in a hashed form.
+        </p>
+        <p>
           We use this to measure our ads and to show them to people who are
           likely to be interested. Meta may link this information to your account
           and use it under its own{" "}

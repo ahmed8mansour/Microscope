@@ -2,6 +2,7 @@ import 'server-only';
 
 import { parseWebhookEvent } from '@/lib/payments';
 import { handleWebhookEvent, RetryableNotFound } from '@/features/orders/order-sync';
+import { MetaRetryableError } from '@/lib/meta-capi';
 
 export const runtime = 'nodejs';
 
@@ -36,6 +37,11 @@ export async function POST(request: Request): Promise<Response> {
     // processed, ignored, and duplicate outcomes alike.
     return new Response(null, { status: 200 });
   } catch (err) {
+    // The order is already updated at this point; only the Meta event is owed.
+    if (err instanceof MetaRetryableError) {
+      console.error('[stripe webhook] Meta Purchase will be retried:', err.message);
+      return new Response('Retry later', { status: 503 });
+    }
     if (err instanceof RetryableNotFound) {
       // Order not yet visible, or another transient condition — respond so
       // the provider redelivers later; no partial/inconsistent state and no

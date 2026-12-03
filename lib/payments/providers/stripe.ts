@@ -83,7 +83,7 @@ export const stripeProvider: PaymentProvider = {
     const pi = await stripe.paymentIntents.create({
       amount: input.amount,
       currency: input.currency.toLowerCase(),
-      metadata: { orderId: input.orderId },
+      metadata: { ...input.metadata, orderId: input.orderId },
     });
     if (!pi.client_secret) {
       throw new Error('Stripe did not return a client secret');
@@ -143,6 +143,7 @@ export const stripeProvider: PaymentProvider = {
       // Not reliably present without an extra expand — the success-page
       // verification path (getPaymentSnapshot) fills this in instead.
       receiptRef: null,
+      metadata: isPaymentIntent ? ((object as Stripe.PaymentIntent).metadata ?? {}) : undefined,
     };
   },
 

@@ -13,6 +13,8 @@ import { classifyEventKind } from './domain/webhook-classification';
 import type { NormalizedWebhookEvent } from '@/lib/payments/types';
 import { recordConversion } from '@/features/analytics';
 import { sendConfirmationOnce } from './confirmation';
+import { reportPurchase } from './purchase-event';
+import { MetaRetryableError } from '@/lib/meta-capi';
 
 export { classifyEventKind } from './domain/webhook-classification';
 
@@ -149,6 +151,16 @@ export async function handleWebhookEvent(
     : result.stale
       ? 'ignored'
       : 'processed';
+  // Server-side Purchase for Meta. Before recordEvent on purpose: a retryable
+  // failure leaves the event unrecorded, so Stripe's redelivery sends it again.
+  if (classification.targetStatus === 'success' && outcome === 'processed') {
+    try {
+      await reportPurchase(result.order, event.metadata ?? {});
+    } catch (err) {
+      if (err instanceof MetaRetryableError) throw err;
+      console.error('[order-sync] Meta Purchase failed (non-fatal):', err);
+    }
+  }
   await recordEvent(event.id, event.type, outcome, result.order.id);
   return { outcome };
 }

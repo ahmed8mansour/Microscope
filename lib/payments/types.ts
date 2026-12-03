@@ -4,6 +4,7 @@ export interface CreateIntentInput {
   orderId: string;
   amount: number; // integer minor units, server-set
   currency: string; // ISO-4217 (e.g. 'AUD')
+  metadata?: Record<string, string>; // stored on the intent, echoed by webhooks
 }
 
 export interface NormalizedIntent {
@@ -32,6 +33,7 @@ export interface NormalizedWebhookEvent {
   amount: number | null; // minor units, when the event carries it
   currency: string | null; // ISO-4217, when present
   receiptRef: string | null;
+  metadata?: Record<string, string>; // payment-intent events only
 }
 
 // Immediate server-side snapshot for the success page / reconciliation.

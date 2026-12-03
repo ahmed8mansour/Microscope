@@ -9,6 +9,7 @@ import { createSnapshot } from '@/features/shipping/data/shipping-address.reposi
 import { normalizeAddress } from '@/features/shipping';
 import { createPaymentIntent } from '@/lib/payments';
 import { PRODUCT, computeAmount } from '@/lib/config/product';
+import { readBrowserContext } from '@/lib/meta-capi';
 import { errorResponse, parseJsonBody } from '../_lib/respond';
 
 export const runtime = 'nodejs';
@@ -65,6 +66,7 @@ export async function POST(request: Request): Promise<Response> {
       orderId: order.id,
       amount,
       currency: PRODUCT.currency,
+      metadata: readBrowserContext(request),
     });
 
     await attachPaymentReference(order.id, intent.providerRef);
