@@ -8,6 +8,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://fieldmicroscope.com.au"),
+  verification: { other: { "facebook-domain-verification": "ntd0jrptifp1yv8x517rlbdz5fzpce" } },
   title: "The Field Microscope — See what your kid isn't looking at yet",
   description:
     `A real digital microscope, built to survive a backyard. 60×–120× magnification, 2" HD screen, $69 with free worldwide shipping, delivered in ${DELIVERY_ESTIMATE}.`,
