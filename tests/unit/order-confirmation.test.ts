@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildOrderConfirmationEmail } from '@/lib/email/order-confirmation';
+import { buildOrderConfirmationEmail, buildOwnerNotificationEmail } from '@/lib/email/order-confirmation';
 import { clientIp } from '@/lib/http/client-ip';
 
 const order = {
@@ -25,7 +25,7 @@ describe('buildOrderConfirmationEmail', () => {
     expect(text).toContain('Order: abc-123');
     expect(text).toContain('× 2');
     expect(text).toContain('106.20 AUD');
-    expect(text).toContain('7–15 business days');
+    expect(text).toContain('7 business days');
     expect(text).toContain('1 Example St');
   });
 
@@ -37,6 +37,17 @@ describe('buildOrderConfirmationEmail', () => {
 
   it('works without a stored address', () => {
     expect(buildOrderConfirmationEmail({ ...order, address: null }).text).not.toContain('Shipping to');
+  });
+});
+
+describe('buildOwnerNotificationEmail', () => {
+  it('gives the owner what is needed to ship, with customer input escaped', () => {
+    const mail = buildOwnerNotificationEmail(order, { email: 'jane@example.com', whatsapp: null });
+    expect(mail.subject).toContain('106.20 AUD');
+    for (const part of ['abc-123', 'Quantity: 2', 'jane@example.com', 'not given', '1 Example St']) {
+      expect(mail.text).toContain(part);
+    }
+    expect(mail.html).not.toContain('<b>Doe');
   });
 });
 

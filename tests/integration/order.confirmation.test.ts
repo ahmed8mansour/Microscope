@@ -3,7 +3,8 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 const hasDb = Boolean(process.env.DATABASE_URL);
 
 const send = vi.fn();
-vi.mock('@/lib/email/sendgrid', () => ({ sendOrderConfirmationEmail: send }));
+const notify = vi.fn().mockRejectedValue(new Error('owner mail down'));
+vi.mock('@/lib/email/sendgrid', () => ({ sendOrderConfirmationEmail: send, sendOwnerNotificationEmail: notify }));
 
 describe.skipIf(!hasDb)('sendConfirmationOnce', () => {
   const orderIds: string[] = [];
@@ -33,5 +34,6 @@ describe.skipIf(!hasDb)('sendConfirmationOnce', () => {
 
     await Promise.all([sendConfirmationOnce(order.id), sendConfirmationOnce(order.id)]);
     expect(send).toHaveBeenCalledTimes(2); // the failed one + exactly one success
+    expect(notify).toHaveBeenCalledTimes(1); // its failure did not release the claim
   });
 });

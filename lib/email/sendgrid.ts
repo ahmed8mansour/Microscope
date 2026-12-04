@@ -1,7 +1,11 @@
 import 'server-only';
 
 import sgMail from '@sendgrid/mail';
-import { buildOrderConfirmationEmail, type OrderConfirmation } from './order-confirmation';
+import {
+  buildOrderConfirmationEmail,
+  buildOwnerNotificationEmail,
+  type OrderConfirmation,
+} from './order-confirmation';
 
 export class EmailSendError extends Error {
   constructor(cause: unknown) {
@@ -37,6 +41,29 @@ export async function sendOrderConfirmationEmail(
   const { fromEmail } = ensureConfigured();
   try {
     await sgMail.send({ to, from: fromEmail, ...buildOrderConfirmationEmail(order) });
+  } catch (err) {
+    throw new EmailSendError(err);
+  }
+}
+
+// Does nothing until ORDER_NOTIFY_EMAIL is set.
+export async function sendOwnerNotificationEmail(
+  order: OrderConfirmation,
+  customer: { email: string; whatsapp: string | null }
+): Promise<void> {
+  const to = process.env.ORDER_NOTIFY_EMAIL;
+  if (!to) {
+    console.warn('[email] ORDER_NOTIFY_EMAIL is not set; owner notification skipped');
+    return;
+  }
+  const { fromEmail } = ensureConfigured();
+  try {
+    await sgMail.send({
+      to,
+      from: fromEmail,
+      replyTo: customer.email,
+      ...buildOwnerNotificationEmail(order, customer),
+    });
   } catch (err) {
     throw new EmailSendError(err);
   }

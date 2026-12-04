@@ -26,14 +26,45 @@ function escapeHtml(value: string): string {
     .replace(/"/g, '&quot;');
 }
 
-export function buildOrderConfirmationEmail(order: OrderConfirmation) {
-  const total = `${(order.amount / 100).toFixed(2)} ${order.currency}`;
-  const a = order.address;
-  const addressLines = a
+function formatTotal(order: OrderConfirmation): string {
+  return `${(order.amount / 100).toFixed(2)} ${order.currency}`;
+}
+
+function formatAddress(a: OrderConfirmation['address']): string[] {
+  return a
     ? [a.recipientName, a.line1, a.line2 ?? '', `${a.city} ${a.state} ${a.postalCode}`, a.country]
         .map((line) => line.trim())
         .filter(Boolean)
     : [];
+}
+
+// Tells the shop owner what to send and where.
+export function buildOwnerNotificationEmail(
+  order: OrderConfirmation,
+  customer: { email: string; whatsapp: string | null }
+) {
+  const addressLines = formatAddress(order.address);
+  const text = [
+    'New paid order',
+    '',
+    `Order: ${order.orderId}`,
+    `Quantity: ${order.quantity}`,
+    `Total paid: ${formatTotal(order)}`,
+    `Customer email: ${customer.email}`,
+    `Customer WhatsApp: ${customer.whatsapp ?? 'not given'}`,
+    ...(addressLines.length ? ['', 'Ship to:', ...addressLines] : []),
+  ].join('\n');
+
+  return {
+    subject: `New order: ${order.quantity} × microscope, ${formatTotal(order)}`,
+    text,
+    html: `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`,
+  };
+}
+
+export function buildOrderConfirmationEmail(order: OrderConfirmation) {
+  const total = formatTotal(order);
+  const addressLines = formatAddress(order.address);
 
   const lines = [
     `Order: ${order.orderId}`,
