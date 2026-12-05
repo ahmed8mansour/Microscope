@@ -6,6 +6,7 @@ import {
   buildOwnerNotificationEmail,
   type OrderConfirmation,
 } from './order-confirmation';
+import { buildRefundRequestEmail, type RefundRequest } from './refund-request';
 
 export class EmailSendError extends Error {
   constructor(cause: unknown) {
@@ -63,6 +64,33 @@ export async function sendOwnerNotificationEmail(
       from: fromEmail,
       replyTo: customer.email,
       ...buildOwnerNotificationEmail(order, customer),
+    });
+  } catch (err) {
+    throw new EmailSendError(err);
+  }
+}
+
+// Unlike the order notification this must not skip silently: the email is the
+// only record of the request, so a missing address has to fail the submission.
+export async function sendRefundRequestEmail(
+  request: RefundRequest,
+  photos: Buffer[]
+): Promise<void> {
+  const to = process.env.ORDER_NOTIFY_EMAIL;
+  if (!to) throw new Error('ORDER_NOTIFY_EMAIL must be set to receive refund requests');
+  const { fromEmail } = ensureConfigured();
+  try {
+    await sgMail.send({
+      to,
+      from: fromEmail,
+      replyTo: request.email,
+      ...buildRefundRequestEmail(request),
+      attachments: photos.map((photo, i) => ({
+        content: photo.toString('base64'),
+        filename: `photo-${i + 1}.jpg`,
+        type: 'image/jpeg',
+        disposition: 'attachment',
+      })),
     });
   } catch (err) {
     throw new EmailSendError(err);

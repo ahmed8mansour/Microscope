@@ -18,7 +18,7 @@ export default function RefundPolicyPage() {
   return (
     <article>
       <h1 className="text-h2 font-display mb-2">Refund &amp; Returns Policy</h1>
-      <p className="text-caption text-ink/50 mb-10">Last updated: 10 August 2026</p>
+      <p className="text-caption text-ink/50 mb-10">Last updated: 5 December 2026</p>
 
       <div className="legal-prose">
         <p>
@@ -43,8 +43,12 @@ export default function RefundPolicyPage() {
         </p>
 
         <h2>How to request a refund</h2>
-        <p>To start a refund request, contact us on WhatsApp:</p>
         <p>
+          <Link href="/refund-request">Fill in the refund request form</Link>{" "}
+          and add photos of the problem.
+        </p>
+        <p>
+          Prefer to just chat?{" "}
           <a href={waUrl} target="_blank" rel="noopener noreferrer">
             Message us on WhatsApp{waNumber ? ` (${waNumber})` : ""}
           </a>

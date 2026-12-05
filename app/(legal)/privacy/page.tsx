@@ -17,7 +17,7 @@ export default function PrivacyPage() {
   return (
     <article>
       <h1 className="text-h2 font-display mb-2">Privacy Policy</h1>
-      <p className="text-caption text-ink/50 mb-10">Last updated: 4 December 2026</p>
+      <p className="text-caption text-ink/50 mb-10">Last updated: 5 December 2026</p>
 
       <div className="legal-prose">
         <p>
@@ -49,6 +49,14 @@ export default function PrivacyPage() {
           <strong>We never sell your personal information</strong>. We use it to
           run the store, fulfil your order, and measure and improve our
           advertising as described below.
+        </p>
+
+        <h2>Refund requests</h2>
+        <p>
+          If you send a refund request, we collect your order number, email
+          address, description of the problem and photos. They are sent to us by
+          email through our email provider, SendGrid, and we use them only to
+          assess and answer your request.
         </p>
 
         <h2>Payment information</h2>

@@ -16,6 +16,12 @@ export default function Footer() {
             Returns
           </Link>
           <Link
+            href="/refund-request"
+            className="text-caption text-ink/50 hover:text-ink/70 transition-colors"
+          >
+            Request a refund
+          </Link>
+          <Link
             href="/terms"
             className="text-caption text-ink/50 hover:text-ink/70 transition-colors"
           >
