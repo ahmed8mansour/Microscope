@@ -20,7 +20,7 @@ import FieldGuide from "@/components/sections/FieldGuide";
 import { trackFunnelEvent } from "@/features/analytics/lib/track";
 import { trackPixel } from "@/lib/pixel";
 import { computeAmount, PRODUCT } from "@/lib/config/product";
-import { DEFAULT_QUANTITY } from "@/lib/config/checkout";
+import { quantityFromParam } from "@/lib/config/checkout";
 
 const ProductScene = dynamic(() => import("@/components/scene/ProductScene"), {
   ssr: false,
@@ -42,8 +42,10 @@ export default function Home() {
       trackPixel("ViewContent", PRODUCT.unitAmount);
     }
     const onClick = (e: MouseEvent) => {
-      if ((e.target as Element).closest('a[href="/checkout"]')) {
-        trackPixel("AddToCart", computeAmount(DEFAULT_QUANTITY));
+      const link = (e.target as Element).closest('a[href="/checkout"], a[href^="/checkout?"]');
+      if (link) {
+        const qty = new URL(link.getAttribute("href")!, window.location.origin).searchParams.get("qty");
+        trackPixel("AddToCart", computeAmount(quantityFromParam(qty)));
       }
     };
     document.addEventListener("click", onClick, true);

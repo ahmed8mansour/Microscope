@@ -10,7 +10,7 @@ import { getWhatsAppSupportUrl } from "@/lib/config/support";
 import { trackFunnelEvent } from "@/features/analytics/lib/track";
 import { trackPixel, trackPurchaseOnce } from "@/lib/pixel";
 import { computeAmount } from "@/lib/config/product";
-import { DEFAULT_QUANTITY } from "@/lib/config/checkout";
+import { quantityFromParam } from "@/lib/config/checkout";
 
 function CheckoutFlow() {
   const searchParams = useSearchParams();
@@ -40,7 +40,7 @@ function CheckoutFlow() {
       window.__loadMetaPixel?.();
     } else {
       trackFunnelEvent("payment");
-      trackPixel("InitiateCheckout", computeAmount(DEFAULT_QUANTITY));
+      trackPixel("InitiateCheckout", computeAmount(quantityFromParam(searchParams.get("qty"))));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

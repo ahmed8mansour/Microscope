@@ -11,11 +11,11 @@ export const metadata: Metadata = {
   verification: { other: { "facebook-domain-verification": "ntd0jrptifp1yv8x517rlbdz5fzpce" } },
   title: "The Field Microscope — See what your kid isn't looking at yet",
   description:
-    `A real digital microscope, built to survive a backyard. 60×–120× magnification, 2" HD screen, $69 with free worldwide shipping, delivered in ${DELIVERY_ESTIMATE}.`,
+    `A real digital microscope, built to survive a backyard. 60×–120× magnification, 2" HD screen, $79 with free worldwide shipping, delivered in ${DELIVERY_ESTIMATE}.`,
   openGraph: {
     title: "The Field Microscope — See what your kid isn't looking at yet",
     description:
-      `A real digital microscope, built to survive a backyard. 60×–120× magnification, 2" HD screen, $69 with free worldwide shipping, delivered in ${DELIVERY_ESTIMATE}.`,
+      `A real digital microscope, built to survive a backyard. 60×–120× magnification, 2" HD screen, $79 with free worldwide shipping, delivered in ${DELIVERY_ESTIMATE}.`,
     images: ["/images/og-image.png"],
     type: "website",
   },
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "The Field Microscope",
     description:
-      `A real digital microscope, built to survive a backyard. $69 with free worldwide shipping, delivered in ${DELIVERY_ESTIMATE}.`,
+      `A real digital microscope, built to survive a backyard. $79 with free worldwide shipping, delivered in ${DELIVERY_ESTIMATE}.`,
     images: ["/images/og-image.png"],
   },
 };

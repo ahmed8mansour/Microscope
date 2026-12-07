@@ -55,9 +55,9 @@ const nodes = [
 ];
 
 const specs = [
-  { heading: "DIMENSIONS", photo: "07", icon: "ruler" as const, items: ["9 × 6 × 4 cm", "185 g", "Ages 5–12"] },
-  { heading: "BATTERY", photo: "13", icon: "battery" as const, items: ["Rechargeable", "4 hr runtime", "USB-C charge"] },
-  { heading: "IN THE BOX", photo: "11", icon: "package" as const, items: ["Microscope", "USB-C cable", "Wrist strap", "Cleaning cloth", "Field guide card"] },
+  { heading: "DIMENSIONS", photo: "spec-dimensions", pos: "50% 40%", icon: "ruler" as const, items: ["9 × 6 × 4 cm", "185 g", "Ages 5–12"] },
+  { heading: "BATTERY", photo: "spec-battery", pos: "50% 32%", icon: "battery" as const, items: ["Rechargeable", "4 hr runtime", "USB-C charge"] },
+  { heading: "IN THE BOX", photo: "spec-in-the-box", pos: "50% 42%", icon: "package" as const, items: ["Microscope", "USB-C cable", "Wrist strap", "Cleaning cloth", "Field guide card"] },
 ];
 
 function InstrumentWeb() {
@@ -261,7 +261,7 @@ export default function Instrument() {
                 className="rounded-[34px] border border-[color:var(--leaf-card-border)] bg-[color:var(--leaf-card)] p-8 shadow-[var(--leaf-card-shadow)]"
               >
                 <div className="relative mb-6 aspect-[4/3] overflow-hidden rounded-2xl">
-                  <Image src={`/images/wall/img-${col.photo}.jpg`} alt="" fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover" />
+                  <Image src={`/images/wall/${col.photo}.jpg`} alt="" fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover" style={{ objectPosition: col.pos }} />
                 </div>
                 <div className="mb-6 flex items-center gap-4">
                   <span className="inline-flex h-12 w-12 flex-none items-center justify-center rounded-full bg-leaf-chip text-leaf-accent">
