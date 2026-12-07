@@ -87,4 +87,11 @@ describe('createIntentRequestSchema', () => {
     });
     expect(parsed.success).toBe(false);
   });
+
+  it('rejects more microscopes than the largest bundle', () => {
+    const shippingAddress = { recipientName: 'A B', line1: '1 St', city: 'Sydney', state: 'NSW', postalCode: '2000', country: 'AU' };
+    const base = { email: 'buyer@example.com', whatsapp: '+15551234567', shippingAddress };
+    expect(createIntentRequestSchema.safeParse({ ...base, quantity: 3 }).success).toBe(true);
+    expect(createIntentRequestSchema.safeParse({ ...base, quantity: 4 }).success).toBe(false);
+  });
 });

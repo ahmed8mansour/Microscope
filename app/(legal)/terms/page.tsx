@@ -4,7 +4,7 @@ import {
   getWhatsAppSupportUrl,
   getWhatsAppSupportNumber,
 } from "@/lib/config/support";
-import { BUNDLE } from "@/lib/config/product";
+import { BUNDLE_TIERS } from "@/lib/config/bundles";
 import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export default function TermsPage() {
   return (
     <article>
       <h1 className="text-h2 font-display mb-2">Terms &amp; Conditions</h1>
-      <p className="text-caption text-ink/50 mb-10">Last updated: 2 December 2026</p>
+      <p className="text-caption text-ink/50 mb-10">Last updated: 7 December 2026</p>
 
       <div className="legal-prose">
         <p>
@@ -39,10 +39,10 @@ export default function TermsPage() {
 
         <h2>The product and price</h2>
         <p>
-          We sell the Field Microscope for <strong>AUD&nbsp;$69.00</strong> per
-          unit. Orders of {BUNDLE.minQuantity} or more units receive{" "}
-          {BUNDLE.percentOff}% off the order total. Prices are shown in
-          Australian dollars (AUD). We may update the price or product details at
+          We sell the Field Microscope in bundles:{" "}
+          {BUNDLE_TIERS.map((t) => `${t.quantity} for AUD $${(t.amount / 100).toFixed(2)}`).join(", ")}. An
+          order can hold up to {BUNDLE_TIERS.length} microscopes. Prices are shown
+          in Australian dollars (AUD). We may update the price or product details at
           any time, but changes will not affect an order we have already
           accepted.
         </p>

@@ -7,7 +7,9 @@ import type { Appearance } from "@stripe/stripe-js";
 import { getStripe } from "@/features/payment/lib/stripe-client";
 import { shippingAddressSchema, type ShippingAddressInput } from "@/features/shipping";
 import { PRODUCT, computeAmount, formatAmountShort } from "@/lib/config/product";
-import { DEFAULT_QUANTITY } from "@/lib/config/checkout";
+import { quantityFromParam } from "@/lib/config/checkout";
+import { useSearchParams } from "next/navigation";
+import BundleSelector from "@/components/ui/BundleSelector";
 import { contactSchema, type ContactInput } from "../schemas/checkout.schema";
 import { useCreateIntent } from "../hooks/use-checkout";
 import AddressFields from "./AddressFields";
@@ -105,7 +107,8 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
     formState: { errors },
   } = form;
 
-  const [quantity, setQuantity] = useState(DEFAULT_QUANTITY);
+  const initialQuantity = quantityFromParam(useSearchParams().get("qty"));
+  const [quantity, setQuantity] = useState(initialQuantity);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -198,7 +201,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
         {/* First in the DOM so it sits on top on phones; right column on large screens. */}
         <aside className="lg:col-start-2 lg:row-start-1">
           <TrustBlock compact className="mb-2" />
-          <OrderSummary quantity={quantity} onQuantityChange={handleQuantityChange} disabled={submitting} />
+          <OrderSummary quantity={quantity} />
 
           {/* One Pay button: a bar fixed to the bottom on phones, under the summary on large screens. */}
           <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[color:var(--leaf-card-border)] bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:static lg:mt-3 lg:border-0 lg:bg-transparent lg:p-0">
@@ -216,6 +219,8 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
         </aside>
 
         <div className="space-y-3 text-left lg:col-start-1 lg:row-start-1">
+          <BundleSelector quantity={quantity} onChange={handleQuantityChange} disabled={submitting} />
+
           <section className="co-card">
             <StepHeading n={1}>Who is the explorer?</StepHeading>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -268,12 +273,13 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
 }
 
 export default function CheckoutForm({ onPaid }: CheckoutFormProps) {
+  const initialQuantity = quantityFromParam(useSearchParams().get("qty"));
   return (
     <Elements
       stripe={getStripe()}
       options={{
         mode: "payment",
-        amount: computeAmount(DEFAULT_QUANTITY),
+        amount: computeAmount(initialQuantity),
         // Stripe expects a lowercase ISO currency code here.
         currency: PRODUCT.currency.toLowerCase(),
         appearance: STRIPE_APPEARANCE,

@@ -1,17 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PRODUCT, computeAmount } from '@/lib/config/product';
 import { quantitySchema } from '@/features/orders/schemas/order.schema';
-
-describe('computeAmount', () => {
-  it('is the unit price for quantity 1', () => {
-    expect(computeAmount(1)).toBe(PRODUCT.unitAmount);
-  });
-
-  it('applies the bundle discount to multi-unit orders', () => {
-    expect(computeAmount(3)).toBe(16560);
-    expect(computeAmount(100)).toBe(552000);
-  });
-});
 
 describe('quantitySchema', () => {
   it('accepts positive integers with no upper cap', () => {

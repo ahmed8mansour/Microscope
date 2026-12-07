@@ -1,3 +1,5 @@
+import { BUNDLE_TIERS } from './bundles';
+
 // Sole source of the payable amount for the single product. Not server-only:
 // the amount is already public (shown on the landing/checkout/payment UI),
 // so there's nothing to hide. The security property this feature relies on
@@ -6,44 +8,29 @@
 // amount from the request body (FR-002/FR-002a), not from this module being
 // unimportable by client code.
 export const PRODUCT = {
-  unitAmount: 6900, // AUD 69.00 per unit, integer minor units (cents)
+  unitAmount: BUNDLE_TIERS[0].amount, // single-microscope price, integer cents
   currency: 'AUD',
 } as const;
 
-// Bundle offer: order `minQuantity` or more and the whole order is discounted.
-export const BUNDLE = {
-  minQuantity: 3,
-  percentOff: 20,
-} as const;
+export const MAX_QUANTITY = BUNDLE_TIERS.length;
 
-// Order value before any bundle discount.
+// What the same quantity would cost at the single price.
 export function computeSubtotal(quantity: number): number {
   return PRODUCT.unitAmount * quantity;
-}
-
-// Bundle discount in minor units; 0 below the bundle threshold.
-export function computeDiscount(quantity: number): number {
-  if (quantity < BUNDLE.minQuantity) return 0;
-  return Math.round((computeSubtotal(quantity) * BUNDLE.percentOff) / 100);
 }
 
 // Server-authoritative order total for a given quantity. The one place the
 // payable total is derived — used by create-intent, the re-price path and the
 // checkout display, so it is never client-supplied (005).
 export function computeAmount(quantity: number): number {
-  return computeSubtotal(quantity) - computeDiscount(quantity);
+  const tier = BUNDLE_TIERS.find((t) => t.quantity === quantity);
+  if (!tier) throw new RangeError(`No bundle for quantity ${quantity}`);
+  return tier.amount;
 }
 
-// Human-readable unit price for display, e.g. "$69 AUD". Matches the existing
-// landing/checkout copy style (no decimals for a whole-dollar amount).
-export function formatPrice(): string {
-  return `${formatPriceShort()} ${PRODUCT.currency}`;
-}
-
-// Short form without the currency code, e.g. "$69" — for tight UI like a
-// button label where the fuller "$69 AUD" reads as clutter.
-export function formatPriceShort(): string {
-  return `$${formatMinorUnits(PRODUCT.unitAmount)}`;
+// Bundle saving in cents; 0 for a single microscope.
+export function computeDiscount(quantity: number): number {
+  return computeSubtotal(quantity) - computeAmount(quantity);
 }
 
 // Format an integer minor-unit amount (e.g. an order total) as a dollar string
@@ -55,9 +42,4 @@ export function formatAmountShort(amountMinor: number): string {
 function formatMinorUnits(amountMinor: number): string {
   const value = amountMinor / 100;
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
-}
-
-// Order total at the bundle threshold, e.g. what "buy 3" costs.
-export function bundleTotal(): number {
-  return computeAmount(BUNDLE.minQuantity);
 }

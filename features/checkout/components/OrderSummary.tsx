@@ -2,28 +2,22 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import QuantityStepper from "@/components/ui/QuantityStepper";
 import {
-  BUNDLE,
   PRODUCT,
   computeAmount,
   computeDiscount,
   computeSubtotal,
   formatAmountShort,
-  bundleTotal,
-  formatPrice,
 } from "@/lib/config/product";
 import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
 
 interface OrderSummaryProps {
   quantity: number;
-  onQuantityChange: (next: number) => void;
-  disabled: boolean;
 }
 
-// Product, quantity and price breakdown. Always open on large screens; on
+// Product and price breakdown for the chosen bundle. Always open on large screens; on
 // phones it folds into one bar showing the quantity and total.
-export default function OrderSummary({ quantity, onQuantityChange, disabled }: OrderSummaryProps) {
+export default function OrderSummary({ quantity }: OrderSummaryProps) {
   const [open, setOpen] = useState(false);
   const discount = computeDiscount(quantity);
   const total = `${formatAmountShort(computeAmount(quantity))} ${PRODUCT.currency}`;
@@ -57,30 +51,18 @@ export default function OrderSummary({ quantity, onQuantityChange, disabled }: O
           />
           <div>
             <p className="font-body font-semibold text-ink">The Field Microscope</p>
-            <p className="font-utility text-sm text-leaf-muted">{formatPrice()}</p>
+            <p className="font-utility text-sm text-leaf-muted">Qty {quantity}</p>
           </div>
         </div>
 
-        <div className="flex items-center justify-between">
-          <span className="font-body text-sm text-leaf-muted">Quantity</span>
-          <QuantityStepper value={quantity} onChange={onQuantityChange} disabled={disabled} />
-        </div>
-
-        {quantity < BUNDLE.minQuantity && (
-          <p className="co-banner !py-2 font-body text-sm">
-            Buy {BUNDLE.minQuantity} and pay just {formatAmountShort(bundleTotal())} —{" "}
-            {formatAmountShort(computeDiscount(BUNDLE.minQuantity))} discount
-          </p>
-        )}
-
         <dl className="space-y-1 font-body text-sm text-leaf-muted tabular-nums">
           <div className="flex justify-between gap-4">
-            <dt>Subtotal</dt>
+            <dt>{quantity} &times; single price</dt>
             <dd>{formatAmountShort(computeSubtotal(quantity))}</dd>
           </div>
           {discount > 0 && (
             <div className="flex justify-between gap-4">
-              <dt>Bundle discount (&minus;{BUNDLE.percentOff}%)</dt>
+              <dt>Bundle discount</dt>
               <dd>&minus;{formatAmountShort(discount)}</dd>
             </div>
           )}

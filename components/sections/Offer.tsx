@@ -3,7 +3,10 @@
 import Eyebrow from "@/components/ui/Eyebrow";
 import CTAButton from "@/components/ui/CTAButton";
 import { useReveal } from "@/lib/useReveal";
-import { BUNDLE, bundleTotal, computeDiscount, formatAmountShort, formatPrice, formatPriceShort } from "@/lib/config/product";
+import { useState } from "react";
+import BundleSelector from "@/components/ui/BundleSelector";
+import { BUNDLE_TIERS } from "@/lib/config/bundles";
+import { DEFAULT_QUANTITY } from "@/lib/config/checkout";
 import { DELIVERY_ESTIMATE, SHIPPING_LABEL } from "@/lib/config/shipping";
 import Creature from "@/components/ui/Creature";
 
@@ -67,6 +70,8 @@ const CHIPS = [
 
 export default function Offer() {
   const ref = useReveal<HTMLDivElement>();
+  const [quantity, setQuantity] = useState(DEFAULT_QUANTITY);
+  const tier = BUNDLE_TIERS.find((t) => t.quantity === quantity)!;
   return (
     <section
       id="offer"
@@ -84,16 +89,11 @@ export default function Offer() {
           One microscope. A whole world your kid hasn&rsquo;t met yet.
         </p>
 
-        <div data-reveal className="relative z-10 font-utility text-base md:text-lg text-leaf-muted space-y-2 mb-10">
-          <p className="text-ink text-2xl md:text-3xl font-semibold">
-            {formatPrice()}
+        <div data-reveal className="relative z-10 mx-auto mb-10 max-w-xl">
+          <BundleSelector quantity={quantity} onChange={setQuantity} />
+          <p className="mt-3 font-utility text-sm text-leaf-muted">
+            {SHIPPING_LABEL} &middot; Delivery in {DELIVERY_ESTIMATE}
           </p>
-          <p>
-            Buy {BUNDLE.minQuantity} and pay just {formatAmountShort(bundleTotal())}
-            {" "}— {formatAmountShort(computeDiscount(BUNDLE.minQuantity))} discount
-          </p>
-          <p>{SHIPPING_LABEL}</p>
-          <p>Delivery in {DELIVERY_ESTIMATE}</p>
         </div>
 
         {/* Viewfinder brackets + cell burst are decorative and sit behind /
@@ -124,8 +124,8 @@ export default function Offer() {
               />
             ))}
           </div>
-          <CTAButton href="/checkout" className="leaf-buy relative z-10">
-            Buy now &mdash; {formatPriceShort()}
+          <CTAButton href={`/checkout?qty=${quantity}`} className="leaf-buy relative z-10">
+            Get the {tier.name} &mdash; A${(tier.amount / 100).toFixed(2)}
           </CTAButton>
         </div>
 
