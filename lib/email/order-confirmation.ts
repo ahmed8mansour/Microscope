@@ -1,4 +1,5 @@
 import { DELIVERY_ESTIMATE, SHIPPING_LABEL } from '@/lib/config/shipping';
+import { BUNDLE, bundleTotal, formatAmountShort } from '@/lib/config/product';
 
 // Pure content builder for the order confirmation email.
 export interface OrderConfirmation {
@@ -62,35 +63,108 @@ export function buildOwnerNotificationEmail(
   };
 }
 
+// Public web address used for images and links inside emails. Set SITE_URL to
+// the custom domain once it is live.
+const SITE_URL = (process.env.SITE_URL ?? 'https://microscope-pi.vercel.app').replace(/\/$/, '');
+
+const GREEN = '#2D4A3A';
+const INK = '#1B1B1B';
+const PAPER = '#EFEAD8';
+const CARD = '#FBF8EF';
+const LINE = '#DDD7C3';
+const HEAD = "Georgia,'Times New Roman',serif";
+const BODY = "'Helvetica Neue',Arial,sans-serif";
+
+function firstName(address: OrderConfirmation['address']): string {
+  return address?.recipientName.trim().split(/\s+/)[0] ?? '';
+}
+
+function adventure(file: string, title: string, idea: string): string {
+  return `<td width="33%" valign="top" style="padding:0 6px;font:13px/1.4 ${BODY};color:${INK}">
+    <img src="${SITE_URL}/images/email/${file}.jpg" width="170" alt="" style="display:block;width:100%;height:auto;border-radius:10px;margin-bottom:6px">
+    <b>${title}</b><br>${idea}</td>`;
+}
+
 export function buildOrderConfirmationEmail(order: OrderConfirmation) {
   const total = formatTotal(order);
   const addressLines = formatAddress(order.address);
+  const name = firstName(order.address);
+  const refundUrl = `${SITE_URL}/refund-request`;
+  const showOffer = order.quantity < BUNDLE.minQuantity;
+  const bundlePrice = `${formatAmountShort(bundleTotal())} ${order.currency}`;
 
-  const lines = [
+  const text = [
+    name ? `Thanks, ${name}. Your order is confirmed.` : 'Thanks for your order. It is confirmed.',
+    '',
     `Order: ${order.orderId}`,
     `The Field Microscope × ${order.quantity}`,
     `Total paid: ${total}`,
-    `${SHIPPING_LABEL}`,
+    SHIPPING_LABEL,
     `Estimated delivery: ${DELIVERY_ESTIMATE}`,
-  ];
-
-  const text = [
-    'Thanks for your order!',
-    '',
-    ...lines,
     ...(addressLines.length ? ['', 'Shipping to:', ...addressLines] : []),
     '',
+    'Your first three adventures: the garden (leaves and petals), the beach (sand and shells), the bush (moss and bark).',
+    ...(showOffer
+      ? ['', `Know someone who would love one? 3 for ${bundlePrice}. Order 3 or more and the whole order is ${BUNDLE.percentOff}% off: ${SITE_URL}/checkout`]
+      : []),
+    '',
+    `If it is faulty, damaged or not as described, request a refund within 14 days: ${refundUrl}`,
     `Questions? Message us on WhatsApp: ${order.supportUrl}`,
   ].join('\n');
 
-  const html = [
-    '<h2>Thanks for your order!</h2>',
-    `<p>${lines.map(escapeHtml).join('<br>')}</p>`,
-    addressLines.length
-      ? `<p><strong>Shipping to:</strong><br>${addressLines.map(escapeHtml).join('<br>')}</p>`
-      : '',
-    `<p>Questions? <a href="${escapeHtml(order.supportUrl)}">Message us on WhatsApp</a>.</p>`,
-  ].join('');
+  const progress = ['Order placed', 'Shipped', 'On its way', 'Delivered']
+    .map(
+      (label, i) => `<td width="25%" align="center" style="padding:0 3px;font:12px/1.3 ${BODY};color:${i === 0 ? INK : '#777'};${i === 0 ? 'font-weight:600' : ''}">
+        <div style="height:6px;border-radius:3px;background:${i === 0 ? GREEN : LINE};margin-bottom:8px;font-size:0;line-height:0">&nbsp;</div>${label}</td>`
+    )
+    .join('');
 
-  return { subject: 'Your Field Microscope order', text, html };
+  const row = (left: string, right: string, bold = false) =>
+    `<tr><td style="padding:7px 0;border-bottom:1px dashed ${LINE};font:${bold ? '700 ' : ''}15px/1.4 ${BODY};color:${INK}">${left}</td>
+     <td align="right" style="padding:7px 0 7px 12px;border-bottom:1px dashed ${LINE};font:${bold ? '700 ' : ''}15px/1.4 ${BODY};color:${INK}">${right}</td></tr>`;
+
+  const offer = showOffer
+    ? `<tr><td style="padding:0 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4E9C6;border:1px solid #E0C46A;border-radius:14px"><tr><td style="padding:18px 20px">
+        <div style="font:12px/1.4 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b5a1f">Only if you want one</div>
+        <div style="font:500 18px/1.3 ${HEAD};color:${INK};margin:6px 0">Know someone who would love one? 3 for ${escapeHtml(bundlePrice)}.</div>
+        <div style="font:13px/1.5 ${BODY};color:#4a4a4a;margin-bottom:12px">Order 3 or more and the whole order is ${BUNDLE.percentOff}% off. It would be a new order.</div>
+        <a href="${SITE_URL}/checkout" style="display:inline-block;border:1.5px solid ${GREEN};color:${GREEN};text-decoration:none;padding:10px 18px;border-radius:10px;font:600 14px ${BODY}">See the 3-pack</a>
+      </td></tr></table></td></tr>`
+    : '';
+
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your Field Microscope order</title></head>
+<body style="margin:0;padding:0;background:#E6E0CB">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Order ${escapeHtml(order.orderId)} is confirmed. Here is what happens next.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#E6E0CB"><tr><td align="center" style="padding:20px 8px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${PAPER}">
+  <tr><td align="center" style="background:${GREEN};padding:28px 32px 0">
+    <div style="font:600 13px/1 'Courier New',monospace;letter-spacing:.14em;text-transform:uppercase;color:#CFE1D4">The Field Microscope</div>
+    <h1 style="margin:22px 0 0;font:500 30px/1.2 ${HEAD};color:#FFFFFF">Order confirmed.<br>Welcome to the field.</h1>
+    <p style="margin:12px 0 0;font:16px/1.5 ${HEAD};color:#DFE9E0">${name ? `Thanks, ${escapeHtml(name)}. ` : ''}We have your payment for order ${escapeHtml(order.orderId)}.</p>
+    <img src="${SITE_URL}/images/email/product.png" width="190" alt="The Field Microscope" style="display:block;width:190px;height:auto;margin:10px auto 0;padding-bottom:22px">
+  </td></tr>
+  <tr><td style="padding:24px 32px 0">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${progress}</tr></table>
+    <p style="margin:10px 0 0;text-align:center;font:13px/1.4 ${BODY};color:#555">Estimated delivery: about ${escapeHtml(DELIVERY_ESTIMATE)} · ${escapeHtml(SHIPPING_LABEL)}</p>
+  </td></tr>
+  <tr><td style="padding:18px 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CARD};border:1px solid ${LINE};border-radius:14px"><tr><td style="padding:12px 20px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      ${row(`The Field Microscope × ${order.quantity}`, '')}
+      ${row('Total paid', escapeHtml(total), true)}
+      ${addressLines.length ? row('Shipping to', addressLines.map(escapeHtml).join('<br>')) : ''}
+    </table></td></tr></table></td></tr>
+  <tr><td style="padding:0 32px 24px;border-top:1px solid ${LINE}">
+    <h2 style="margin:24px 0 12px;font:500 21px/1.2 ${HEAD};color:${INK}">Your first three adventures</h2>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 -6px"><tr>
+      ${adventure('garden', 'The garden', 'Leaves and petals')}${adventure('beach', 'The beach', 'Sand and shells')}${adventure('bush', 'The bush', 'Moss and bark')}
+    </tr></table></td></tr>
+  ${offer}
+  <tr><td style="padding:0 32px 28px;border-top:1px solid ${LINE}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr>
+    <td width="50%" valign="top" align="center" style="padding:0 8px;font:13px/1.5 ${BODY};color:${INK}"><b>14-day promise</b><br>Faulty, damaged or not as described: <a href="${escapeHtml(refundUrl)}" style="color:${GREEN}">request a refund</a></td>
+    <td width="50%" valign="top" align="center" style="padding:0 8px;font:13px/1.5 ${BODY};color:${INK}"><b>Real people</b><br>Questions? <a href="${escapeHtml(order.supportUrl)}" style="color:${GREEN}">Message us on WhatsApp</a></td>
+  </tr></table>
+  <p style="margin:22px 0 0;text-align:center;font:13px/1.4 ${HEAD};color:#777">The Field Microscope · Made in Melbourne</p></td></tr>
+</table></td></tr></table></body></html>`;
+
+  return { subject: 'Your Field Microscope order is confirmed', text, html };
 }

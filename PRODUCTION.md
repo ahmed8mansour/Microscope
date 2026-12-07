@@ -46,6 +46,7 @@ production. Never commit real values. Only `NEXT_PUBLIC_*` vars reach the browse
 | `SENDGRID_API_KEY` | server-only | Sends the OTP email | Restrict the key to "Mail Send" only |
 | `SENDGRID_FROM_EMAIL` | server-only | OTP "from" address | Must be a **verified sender / authenticated domain** |
 | `NEXT_PUBLIC_WHATSAPP_SUPPORT` | public | Support number on success page | Real support number, digits e.g. `61400000000` |
+| `SITE_URL` | server-only | Web address for images and links in emails | Optional. Defaults to `https://microscope-pi.vercel.app`; set to the custom domain once it is live |
 | `ORDER_NOTIFY_EMAIL` | server-only | Gets an email for each paid order and each refund request | Unset means no owner email, and the refund form shows an error |
 | `META_CAPI_ACCESS_TOKEN` | server-only | Sends Purchase to Meta from the Stripe webhook | Unset means no server event |
 | `META_TEST_EVENT_CODE` | server-only | Routes server events to Meta's Test Events tab | Testing only; remove afterwards |
