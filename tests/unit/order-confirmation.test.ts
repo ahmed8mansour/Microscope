@@ -38,8 +38,8 @@ describe('buildOrderConfirmationEmail', () => {
   it('links to the refund form and shows the 3-pack offer only below 3 units', () => {
     const two = buildOrderConfirmationEmail(order);
     expect(two.html).toContain('/refund-request');
-    expect(two.html).toContain('3 for $165.60 AUD');
-    expect(two.text).toContain('3 for $165.60 AUD');
+    expect(two.html).toContain('3 for $179 AUD');
+    expect(two.text).toContain('3 for $179 AUD');
     const three = buildOrderConfirmationEmail({ ...order, quantity: 3 });
     expect(three.html).not.toContain('See the 3-pack');
     expect(three.text).not.toContain('3 for');

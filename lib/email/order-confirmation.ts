@@ -1,5 +1,5 @@
 import { DELIVERY_ESTIMATE, SHIPPING_LABEL } from '@/lib/config/shipping';
-import { BUNDLE, bundleTotal, formatAmountShort } from '@/lib/config/product';
+import { MAX_QUANTITY, computeAmount, formatAmountShort } from '@/lib/config/product';
 
 // Pure content builder for the order confirmation email.
 export interface OrderConfirmation {
@@ -90,8 +90,9 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
   const addressLines = formatAddress(order.address);
   const name = firstName(order.address);
   const refundUrl = `${SITE_URL}/refund-request`;
-  const showOffer = order.quantity < BUNDLE.minQuantity;
-  const bundlePrice = `${formatAmountShort(bundleTotal())} ${order.currency}`;
+  const showOffer = order.quantity < MAX_QUANTITY;
+  const bundlePrice = `${formatAmountShort(computeAmount(MAX_QUANTITY))} ${order.currency}`;
+  const bundleEach = formatAmountShort(Math.round(computeAmount(MAX_QUANTITY) / MAX_QUANTITY));
 
   const text = [
     name ? `Thanks, ${name}. Your order is confirmed.` : 'Thanks for your order. It is confirmed.',
@@ -105,7 +106,7 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
     '',
     'Your first three adventures: the garden (leaves and petals), the beach (sand and shells), the bush (moss and bark).',
     ...(showOffer
-      ? ['', `Know someone who would love one? 3 for ${bundlePrice}. Order 3 or more and the whole order is ${BUNDLE.percentOff}% off: ${SITE_URL}/checkout`]
+      ? ['', `Know someone who would love one? 3 for ${bundlePrice}, which is ${bundleEach} each: ${SITE_URL}/checkout?qty=3`]
       : []),
     '',
     `If it is faulty, damaged or not as described, request a refund within 14 days: ${refundUrl}`,
@@ -127,8 +128,8 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
     ? `<tr><td style="padding:0 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4E9C6;border:1px solid #E0C46A;border-radius:14px"><tr><td style="padding:18px 20px">
         <div style="font:12px/1.4 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b5a1f">Only if you want one</div>
         <div style="font:500 18px/1.3 ${HEAD};color:${INK};margin:6px 0">Know someone who would love one? 3 for ${escapeHtml(bundlePrice)}.</div>
-        <div style="font:13px/1.5 ${BODY};color:#4a4a4a;margin-bottom:12px">Order 3 or more and the whole order is ${BUNDLE.percentOff}% off. It would be a new order.</div>
-        <a href="${SITE_URL}/checkout" style="display:inline-block;border:1.5px solid ${GREEN};color:${GREEN};text-decoration:none;padding:10px 18px;border-radius:10px;font:600 14px ${BODY}">See the 3-pack</a>
+        <div style="font:13px/1.5 ${BODY};color:#4a4a4a;margin-bottom:12px">That is ${bundleEach} each. It would be a new order.</div>
+        <a href="${SITE_URL}/checkout?qty=3" style="display:inline-block;border:1.5px solid ${GREEN};color:${GREEN};text-decoration:none;padding:10px 18px;border-radius:10px;font:600 14px ${BODY}">See the 3-pack</a>
       </td></tr></table></td></tr>`
     : '';
 
