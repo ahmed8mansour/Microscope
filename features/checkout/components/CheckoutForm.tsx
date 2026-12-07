@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import type { Appearance } from "@stripe/stripe-js";
@@ -11,7 +11,8 @@ import { quantityFromParam } from "@/lib/config/checkout";
 import { useSearchParams } from "next/navigation";
 import BundleSelector from "@/components/ui/BundleSelector";
 import { contactSchema, type ContactInput } from "../schemas/checkout.schema";
-import { useCreateIntent } from "../hooks/use-checkout";
+import { ApiError, useCreateIntent, useVoucher } from "../hooks/use-checkout";
+import VoucherField from "./VoucherField";
 import AddressFields from "./AddressFields";
 import OrderSummary, { LookPhotos } from "./OrderSummary";
 import TrustBlock from "./TrustBlock";
@@ -107,14 +108,28 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
     formState: { errors },
   } = form;
 
-  const initialQuantity = quantityFromParam(useSearchParams().get("qty"));
+  const params = useSearchParams();
+  const initialQuantity = quantityFromParam(params.get("qty"));
   const [quantity, setQuantity] = useState(initialQuantity);
+  // The email's "Use my voucher" link fills this in.
+  const [initialVoucher] = useState(() => params.get("voucher") ?? "");
+  const [voucherCode, setVoucherCode] = useState(initialVoucher);
+  const voucherQuery = useVoucher(voucherCode);
+  // A failed re-check keeps old data, so the error wins.
+  const voucher = voucherQuery.isError ? undefined : voucherQuery.data;
+  const discount = voucher && voucher.targetQuantity === quantity ? voucher.amount : 0;
+  const total = computeAmount(quantity) - discount;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  function handleQuantityChange(next: number) {
-    setQuantity(next);
-    elements?.update({ amount: computeAmount(next) });
+  // The Payment Element's amount must match what the server will charge.
+  useEffect(() => {
+    elements?.update({ amount: total });
+  }, [elements, total]);
+
+  function applyVoucher(code: string) {
+    if (code === voucherCode && code) void voucherQuery.refetch();
+    else setVoucherCode(code);
   }
 
   async function onValid(data: CheckoutValues) {
@@ -162,8 +177,10 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
         whatsapp: contact.data.whatsapp,
         shippingAddress: address.data,
         quantity,
+        ...(voucher && discount > 0 ? { voucherCode: voucher.code } : {}),
       });
     } catch (err) {
+      if (err instanceof ApiError && err.code === "invalid_voucher") void voucherQuery.refetch();
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setSubmitting(false);
       return;
@@ -189,8 +206,6 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
     }
   }
 
-  const total = computeAmount(quantity);
-
   return (
     <FormProvider {...form}>
       <form
@@ -201,7 +216,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
         {/* First in the DOM so it sits on top on phones; right column on large screens. */}
         <aside className="lg:col-start-2 lg:row-start-1">
           <TrustBlock compact className="mb-2" />
-          <OrderSummary quantity={quantity} />
+          <OrderSummary quantity={quantity} voucherAmount={discount} />
 
           {/* One Pay button: a bar fixed to the bottom on phones, under the summary on large screens. */}
           <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[color:var(--leaf-card-border)] bg-white px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] lg:static lg:mt-3 lg:border-0 lg:bg-transparent lg:p-0">
@@ -210,7 +225,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
                 {error}
               </p>
             )}
-            <button type="submit" disabled={!stripe || submitting} className="co-btn font-body">
+            <button type="submit" disabled={!stripe || submitting || voucherQuery.isFetching} className="co-btn font-body">
               {submitting ? "Processing…" : `Pay ${formatAmountShort(total)} ${PRODUCT.currency}`}
             </button>
           </div>
@@ -219,7 +234,16 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
         </aside>
 
         <div className="space-y-3 text-left lg:col-start-1 lg:row-start-1">
-          <BundleSelector quantity={quantity} onChange={handleQuantityChange} disabled={submitting} />
+          <BundleSelector quantity={quantity} onChange={setQuantity} disabled={submitting} />
+
+          <VoucherField
+            initialCode={initialVoucher}
+            quantity={quantity}
+            voucher={voucher}
+            error={voucherQuery.error?.message}
+            checking={voucherQuery.isFetching}
+            onApply={applyVoucher}
+          />
 
           <section className="co-card">
             <StepHeading n={1}>Who is the explorer?</StepHeading>

@@ -40,6 +40,9 @@ describe('payment provider factory', () => {
           customerRef: null,
         };
       },
+      async cancelIntent() {
+        return true;
+      },
       async updateIntentAmount() {
         // no-op stub (feature 005)
       },

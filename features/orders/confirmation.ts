@@ -7,6 +7,7 @@ import { getUserById } from '@/features/checkout/data/user.repository';
 import { getByOrderId } from '@/features/shipping/data/shipping-address.repository';
 import { sendOrderConfirmationEmail, sendOwnerNotificationEmail } from '@/lib/email/sendgrid';
 import { getWhatsAppSupportUrl } from '@/lib/config/support';
+import { issueVoucher } from '@/features/vouchers/service';
 
 // Sends the confirmation email for a paid order at most once. The webhook and
 // the confirm route both reconcile the same payment, so the send is claimed
@@ -23,7 +24,15 @@ export async function sendConfirmationOnce(orderId: string): Promise<void> {
   try {
     const user = await getUserById(claimed.userId);
     if (!user?.email) return; // anonymized — nothing to send to
+    // A voucher problem must not cost the customer their confirmation.
+    let voucher = null;
+    try {
+      voucher = await issueVoucher(claimed);
+    } catch (voucherErr) {
+      console.error('[orders] voucher not issued (non-fatal):', voucherErr);
+    }
     const details = {
+      voucher,
       orderId: claimed.id,
       quantity: claimed.quantity,
       amount: claimed.amount,

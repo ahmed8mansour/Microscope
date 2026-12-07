@@ -20,12 +20,14 @@ const order = {
 };
 
 describe('buildOrderConfirmationEmail', () => {
-  it('states the order, quantity, total and delivery estimate', () => {
+  it('states the order, quantity, total and promises updates, not a date', () => {
     const { text } = buildOrderConfirmationEmail(order);
     expect(text).toContain('Order: abc-123');
     expect(text).toContain('× 2');
     expect(text).toContain('106.20 AUD');
-    expect(text).toContain('7 business days');
+    expect(text).toContain('keep you updated about your delivery');
+    expect(text).not.toContain('business days');
+    expect(buildOrderConfirmationEmail(order).html).not.toContain('business days');
     expect(text).toContain('1 Example St');
   });
 
@@ -35,14 +37,27 @@ describe('buildOrderConfirmationEmail', () => {
     expect(html).not.toContain('<b>Doe');
   });
 
-  it('links to the refund form and shows the 3-pack offer only below 3 units', () => {
-    const two = buildOrderConfirmationEmail(order);
-    expect(two.html).toContain('/refund-request');
-    expect(two.html).toContain('3 for $179 AUD');
-    expect(two.text).toContain('3 for $179 AUD');
-    const three = buildOrderConfirmationEmail({ ...order, quantity: 3 });
-    expect(three.html).not.toContain('See the 3-pack');
-    expect(three.text).not.toContain('3 for');
+  it('shows the voucher with its code, price and expiry', () => {
+    const voucher = {
+      code: 'FM-ABCD-2345',
+      amount: 1500,
+      targetQuantity: 3,
+      expiresAt: new Date('2027-01-06T02:00:00Z'),
+    };
+    const mail = buildOrderConfirmationEmail({ ...order, voucher });
+    for (const body of [mail.html, mail.text]) {
+      expect(body).toContain('FM-ABCD-2345');
+      expect(body).toContain('$164 AUD');
+      expect(body).toContain('6 January 2027');
+      expect(body).toContain('qty=3');
+    }
+  });
+
+  it('links to the refund form and makes no offer without a voucher', () => {
+    const mail = buildOrderConfirmationEmail(order);
+    expect(mail.html).toContain('/refund-request');
+    expect(mail.html).not.toContain('Use my voucher');
+    expect(mail.text).not.toContain('voucher');
   });
 
   it('greets by first name only when an address exists', () => {

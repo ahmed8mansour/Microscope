@@ -82,6 +82,9 @@ export interface PaymentProvider {
   // FR-002a). Throws `NotRepriceableError` if the intent is already settled —
   // never mutates a confirmed/succeeded/canceled intent.
   updateIntentAmount(providerRef: string, amount: number): Promise<void>;
+  // Cancels an unpaid intent. True once it can never be paid; false if it
+  // already was (or is being) paid.
+  cancelIntent(providerRef: string): Promise<boolean>;
   // Issues the refund only — does NOT change order/payment status itself.
   // The order becomes `refunded` solely from the subsequent verified
   // `charge.refunded` webhook (Principle III). Throws on provider

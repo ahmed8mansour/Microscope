@@ -154,7 +154,9 @@ Production procedure:
 
 Tables you now have: `users` (passwordless contact + OTP state), `orders`,
 `shipping_addresses` (PII, 1:1 with order), `webhook_events` (idempotency +
-audit), `order_notes`, `refunds`, `analytics_events`, `admin_auth_attempts`.
+audit), `order_notes`, `refunds`, `analytics_events`, `admin_auth_attempts`,
+`vouchers` (migration `0007`; apply it **before** deploying the voucher code,
+or orders still go through but confirmations carry no voucher).
 
 Utility scripts in `scripts/`:
 - `reset-db-data.mjs` — **destructive**; wipes data. Never run against production.

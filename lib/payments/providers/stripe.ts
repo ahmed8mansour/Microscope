@@ -109,6 +109,18 @@ export const stripeProvider: PaymentProvider = {
     }
   },
 
+  async cancelIntent(providerRef: string): Promise<boolean> {
+    const stripe = getClient();
+    try {
+      await stripe.paymentIntents.cancel(providerRef);
+      return true;
+    } catch (err) {
+      if (!(err instanceof Stripe.errors.StripeInvalidRequestError)) throw err;
+      const pi = await stripe.paymentIntents.retrieve(providerRef);
+      return pi.status === 'canceled';
+    }
+  },
+
   async verify(providerRef: string): Promise<PaymentStatus> {
     const stripe = getClient();
     const pi = await stripe.paymentIntents.retrieve(providerRef, {

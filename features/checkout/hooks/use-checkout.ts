@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type { ShippingAddressInput } from "@/features/shipping";
 
 interface ApiErrorBody {
@@ -41,10 +41,23 @@ export function useCreateIntent() {
       whatsapp: string;
       shippingAddress: ShippingAddressInput;
       quantity: number;
+      voucherCode?: string;
     }) =>
       postJson<{ clientSecret: string; orderId: string; paymentIntentId: string }>(
         "/api/checkout/create-intent",
         input
       ),
+  });
+}
+
+export function useVoucher(code: string) {
+  return useQuery({
+    queryKey: ["voucher", code],
+    queryFn: () =>
+      postJson<{ code: string; amount: number; targetQuantity: number }>("/api/checkout/voucher", { code }),
+    enabled: code !== "",
+    retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
   });
 }

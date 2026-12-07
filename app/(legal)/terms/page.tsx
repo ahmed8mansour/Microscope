@@ -6,6 +6,7 @@ import {
 } from "@/lib/config/support";
 import { BUNDLE_TIERS } from "@/lib/config/bundles";
 import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
+import { VOUCHER_VALID_DAYS } from "@/lib/config/vouchers";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions — The Field Microscope",
@@ -45,6 +46,16 @@ export default function TermsPage() {
           in Australian dollars (AUD). We may update the price or product details at
           any time, but changes will not affect an order we have already
           accepted.
+        </p>
+
+        <h2>Vouchers</h2>
+        <p>
+          Buying 1 microscope earns a voucher for AUD $10 off the 2-microscope
+          bundle. Buying 2 earns a voucher for AUD $15 off the 3-microscope
+          bundle. The code arrives in your order confirmation email. It can be
+          used once, on a new order of that bundle, within {VOUCHER_VALID_DAYS}{" "}
+          days. It cannot be exchanged for cash. If the order that earned it is
+          refunded, an unused voucher is cancelled.
         </p>
 
         <h2>Orders and payment</h2>

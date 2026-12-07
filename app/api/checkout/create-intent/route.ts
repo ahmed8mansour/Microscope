@@ -7,7 +7,8 @@ import { clientIp } from '@/lib/http/client-ip';
 import { createOrder, attachPaymentReference, ConflictError } from '@/features/orders';
 import { createSnapshot } from '@/features/shipping/data/shipping-address.repository';
 import { normalizeAddress } from '@/features/shipping';
-import { createPaymentIntent } from '@/lib/payments';
+import { cancelPaymentIntent, createPaymentIntent } from '@/lib/payments';
+import { holdVoucher, openVoucher, VoucherError } from '@/features/vouchers/service';
 import { PRODUCT, computeAmount } from '@/lib/config/product';
 import { readBrowserContext } from '@/lib/meta-capi';
 import { errorResponse, parseJsonBody } from '../_lib/respond';
@@ -22,7 +23,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) {
     return errorResponse(400, 'invalid_input', parsed.error.issues.map((i) => i.message).join('; '));
   }
-  const { email, whatsapp, shippingAddress, quantity } = parsed.data;
+  const { email, whatsapp, shippingAddress, quantity, voucherCode } = parsed.data;
 
   // Checked before any order or customer write.
   if (!(await consumeOrderAttempt(clientIp(request)))) {
@@ -35,6 +36,16 @@ export async function POST(request: Request): Promise<Response> {
 
   // No ships-to allow-list or postal-format gate anymore: the Zod schema above
   // is the only address check (Places autocomplete keeps real input clean).
+
+  let voucher = null;
+  if (voucherCode) {
+    try {
+      voucher = await openVoucher(voucherCode, quantity);
+    } catch (err) {
+      if (err instanceof VoucherError) return errorResponse(409, 'invalid_voucher', err.message);
+      throw err;
+    }
+  }
 
   const user = await createOrFindUser(email, whatsapp);
 
@@ -49,7 +60,7 @@ export async function POST(request: Request): Promise<Response> {
     // customer's chosen quantity, never read from the request. The quantity is
     // final by the time this runs — it was picked on the pay screen before the
     // intent existed — so there is no post-creation re-price.
-    const amount = computeAmount(quantity);
+    const amount = computeAmount(quantity) - (voucher?.amount ?? 0);
     const order = await createOrder({
       userId: user.id,
       amount,
@@ -70,6 +81,12 @@ export async function POST(request: Request): Promise<Response> {
     });
 
     await attachPaymentReference(order.id, intent.providerRef);
+
+    // Before the client secret leaves the server: without it nothing can be paid.
+    if (voucher && !(await holdVoucher(voucher, order.id))) {
+      await cancelPaymentIntent(intent.providerRef);
+      return errorResponse(409, 'invalid_voucher', 'That voucher is in use in another checkout.');
+    }
 
     return Response.json({
       clientSecret: intent.clientSecret,

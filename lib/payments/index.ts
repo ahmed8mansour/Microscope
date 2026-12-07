@@ -44,6 +44,10 @@ export async function updateIntentAmount(providerRef: string, amount: number): P
 
 export { NotRepriceableError } from './types';
 
+export async function cancelPaymentIntent(providerRef: string): Promise<boolean> {
+  return getPaymentProvider().cancelIntent(providerRef);
+}
+
 export async function issueRefund(input: RefundInput): Promise<RefundResult> {
   return getPaymentProvider().refund(input);
 }

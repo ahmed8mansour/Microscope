@@ -320,3 +320,25 @@ export const checkoutRateLimits = pgTable(
   },
   (t) => [check('checkout_rate_limits_count_check', sql`${t.attemptCount} >= 0`)]
 ).enableRLS();
+
+// Store credit earned by a paid order and spent on a later one. A separate
+// table on purpose: orders without a voucher never touch it.
+// RLS is enabled with no policies: server-only Drizzle access.
+export const vouchers = pgTable(
+  'vouchers',
+  {
+    code: text('code').primaryKey(),
+    sourceOrderId: uuid('source_order_id')
+      .notNull()
+      .references(() => orders.id),
+    amount: integer('amount').notNull(),
+    targetQuantity: integer('target_quantity').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    heldOrderId: uuid('held_order_id').references(() => orders.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('vouchers_amount_check', sql`${t.amount} > 0`),
+    uniqueIndex('vouchers_source_order_uidx').on(t.sourceOrderId),
+  ]
+).enableRLS();

@@ -13,14 +13,15 @@ import { DELIVERY_ESTIMATE } from "@/lib/config/shipping";
 
 interface OrderSummaryProps {
   quantity: number;
+  voucherAmount?: number;
 }
 
 // Product and price breakdown for the chosen bundle. Always open on large screens; on
 // phones it folds into one bar showing the quantity and total.
-export default function OrderSummary({ quantity }: OrderSummaryProps) {
+export default function OrderSummary({ quantity, voucherAmount = 0 }: OrderSummaryProps) {
   const [open, setOpen] = useState(false);
   const discount = computeDiscount(quantity);
-  const total = `${formatAmountShort(computeAmount(quantity))} ${PRODUCT.currency}`;
+  const total = `${formatAmountShort(computeAmount(quantity) - voucherAmount)} ${PRODUCT.currency}`;
 
   return (
     <div className="co-card text-left">
@@ -64,6 +65,12 @@ export default function OrderSummary({ quantity }: OrderSummaryProps) {
             <div className="flex justify-between gap-4">
               <dt>Bundle discount</dt>
               <dd>&minus;{formatAmountShort(discount)}</dd>
+            </div>
+          )}
+          {voucherAmount > 0 && (
+            <div className="flex justify-between gap-4">
+              <dt>Voucher</dt>
+              <dd>&minus;{formatAmountShort(voucherAmount)}</dd>
             </div>
           )}
           <div className="flex justify-between gap-4">

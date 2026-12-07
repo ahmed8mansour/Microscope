@@ -1,5 +1,6 @@
-import { DELIVERY_ESTIMATE, SHIPPING_LABEL } from '@/lib/config/shipping';
-import { MAX_QUANTITY, computeAmount, formatAmountShort } from '@/lib/config/product';
+import { SHIPPING_LABEL } from '@/lib/config/shipping';
+import { BUNDLE_TIERS } from '@/lib/config/bundles';
+import { computeAmount, formatAmountShort } from '@/lib/config/product';
 
 // Pure content builder for the order confirmation email.
 export interface OrderConfirmation {
@@ -17,6 +18,7 @@ export interface OrderConfirmation {
     country: string;
   } | null;
   supportUrl: string;
+  voucher?: { code: string; amount: number; targetQuantity: number; expiresAt: Date } | null;
 }
 
 function escapeHtml(value: string): string {
@@ -67,6 +69,8 @@ export function buildOwnerNotificationEmail(
 // the custom domain once it is live.
 const SITE_URL = (process.env.SITE_URL ?? 'https://microscope-pi.vercel.app').replace(/\/$/, '');
 
+const DELIVERY_NOTE = 'We will keep you updated about your delivery.';
+
 const GREEN = '#2D4A3A';
 const INK = '#1B1B1B';
 const PAPER = '#EFEAD8';
@@ -90,9 +94,22 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
   const addressLines = formatAddress(order.address);
   const name = firstName(order.address);
   const refundUrl = `${SITE_URL}/refund-request`;
-  const showOffer = order.quantity < MAX_QUANTITY;
-  const bundlePrice = `${formatAmountShort(computeAmount(MAX_QUANTITY))} ${order.currency}`;
-  const bundleEach = formatAmountShort(Math.round(computeAmount(MAX_QUANTITY) / MAX_QUANTITY));
+  const v = order.voucher;
+  const reward = v && {
+    code: v.code,
+    off: formatAmountShort(v.amount),
+    bundle: BUNDLE_TIERS.find((t) => t.quantity === v.targetQuantity)?.name ?? '',
+    quantity: v.targetQuantity,
+    now: `${formatAmountShort(computeAmount(v.targetQuantity) - v.amount)} ${order.currency}`,
+    was: `${formatAmountShort(computeAmount(v.targetQuantity))} ${order.currency}`,
+    until: v.expiresAt.toLocaleDateString('en-AU', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Australia/Melbourne',
+    }),
+    url: `${SITE_URL}/checkout?qty=${v.targetQuantity}&voucher=${v.code}`,
+  };
 
   const text = [
     name ? `Thanks, ${name}. Your order is confirmed.` : 'Thanks for your order. It is confirmed.',
@@ -101,12 +118,16 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
     `The Field Microscope × ${order.quantity}`,
     `Total paid: ${total}`,
     SHIPPING_LABEL,
-    `Estimated delivery: ${DELIVERY_ESTIMATE}`,
+    DELIVERY_NOTE,
     ...(addressLines.length ? ['', 'Shipping to:', ...addressLines] : []),
     '',
     'Your first three adventures: the garden (leaves and petals), the beach (sand and shells), the bush (moss and bark).',
-    ...(showOffer
-      ? ['', `Know someone who would love one? 3 for ${bundlePrice}, which is ${bundleEach} each: ${SITE_URL}/checkout?qty=3`]
+    ...(reward
+      ? [
+          '',
+          `Your voucher: ${reward.code}`,
+          `${reward.off} off the ${reward.bundle}: pay ${reward.now} instead of ${reward.was}. One use, before ${reward.until}: ${reward.url}`,
+        ]
       : []),
     '',
     `If it is faulty, damaged or not as described, request a refund within 14 days: ${refundUrl}`,
@@ -124,12 +145,14 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
     `<tr><td style="padding:7px 0;border-bottom:1px dashed ${LINE};font:${bold ? '700 ' : ''}15px/1.4 ${BODY};color:${INK}">${left}</td>
      <td align="right" style="padding:7px 0 7px 12px;border-bottom:1px dashed ${LINE};font:${bold ? '700 ' : ''}15px/1.4 ${BODY};color:${INK}">${right}</td></tr>`;
 
-  const offer = showOffer
-    ? `<tr><td style="padding:0 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4E9C6;border:1px solid #E0C46A;border-radius:14px"><tr><td style="padding:18px 20px">
-        <div style="font:12px/1.4 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b5a1f">Only if you want one</div>
-        <div style="font:500 18px/1.3 ${HEAD};color:${INK};margin:6px 0">Know someone who would love one? 3 for ${escapeHtml(bundlePrice)}.</div>
-        <div style="font:13px/1.5 ${BODY};color:#4a4a4a;margin-bottom:12px">That is ${bundleEach} each. It would be a new order.</div>
-        <a href="${SITE_URL}/checkout?qty=3" style="display:inline-block;border:1.5px solid ${GREEN};color:${GREEN};text-decoration:none;padding:10px 18px;border-radius:10px;font:600 14px ${BODY}">See the 3-pack</a>
+  const offer = reward
+    ? `<tr><td style="padding:0 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4E9C6;border:1px solid #E0C46A;border-radius:14px"><tr><td align="center" style="padding:18px 20px">
+        <div style="font:12px/1.4 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6b5a1f">A thank-you for next time</div>
+        <div style="font:500 20px/1.3 ${HEAD};color:${INK};margin:6px 0">${reward.off} off the ${reward.bundle}</div>
+        <div style="font:13px/1.5 ${BODY};color:#4a4a4a">${reward.quantity} microscopes for ${escapeHtml(reward.now)} instead of ${escapeHtml(reward.was)}.</div>
+        <div style="margin:12px auto;display:inline-block;background:${CARD};border:1.5px dashed ${GREEN};border-radius:10px;padding:10px 18px;font:700 20px/1.2 'Courier New',monospace;letter-spacing:.08em;color:${INK}">${escapeHtml(reward.code)}</div>
+        <div><a href="${escapeHtml(reward.url)}" style="display:inline-block;background:${GREEN};color:#fff;text-decoration:none;padding:11px 20px;border-radius:10px;font:600 14px ${BODY}">Use my voucher</a></div>
+        <div style="font:12px/1.5 ${BODY};color:#6b5a1f;margin-top:10px">One use, on a new order, before ${reward.until}.</div>
       </td></tr></table></td></tr>`
     : '';
 
@@ -146,7 +169,7 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
   </td></tr>
   <tr><td style="padding:24px 32px 0">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${progress}</tr></table>
-    <p style="margin:10px 0 0;text-align:center;font:13px/1.4 ${BODY};color:#555">Estimated delivery: about ${escapeHtml(DELIVERY_ESTIMATE)} · ${escapeHtml(SHIPPING_LABEL)}</p>
+    <p style="margin:10px 0 0;text-align:center;font:13px/1.4 ${BODY};color:#555">${escapeHtml(SHIPPING_LABEL)} · ${DELIVERY_NOTE}</p>
   </td></tr>
   <tr><td style="padding:18px 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CARD};border:1px solid ${LINE};border-radius:14px"><tr><td style="padding:12px 20px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
