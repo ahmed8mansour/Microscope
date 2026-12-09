@@ -2,6 +2,7 @@ import 'server-only';
 
 import { createIntentRequestSchema } from '@/features/checkout/schemas/checkout.schema';
 import { createOrFindUser } from '@/features/checkout/data/user.repository';
+import { recordCheckoutContact } from '@/features/marketing/data';
 import { consumeOrderAttempt } from '@/features/checkout/data/rate-limit.repository';
 import { clientIp } from '@/lib/http/client-ip';
 import { createOrder, attachPaymentReference, ConflictError } from '@/features/orders';
@@ -23,7 +24,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.success) {
     return errorResponse(400, 'invalid_input', parsed.error.issues.map((i) => i.message).join('; '));
   }
-  const { email, whatsapp, shippingAddress, quantity, voucherCode } = parsed.data;
+  const { email, whatsapp, shippingAddress, quantity, voucherCode, marketingOptIn } = parsed.data;
 
   // Checked before any order or customer write.
   if (!(await consumeOrderAttempt(clientIp(request)))) {
@@ -48,6 +49,10 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   const user = await createOrFindUser(email, whatsapp);
+  // Starts the unfinished-payment reminder clock; never blocks a sale.
+  await recordCheckoutContact({ email, quantity, marketing: marketingOptIn, confirmed: true }).catch((err) =>
+    console.error('[emails] contact not recorded:', err)
+  );
 
   // Zod-only structural validation (checked above) plus deterministic
   // normalization — no external validation provider. The supplier order is

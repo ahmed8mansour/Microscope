@@ -28,6 +28,7 @@ export const createIntentRequestSchema = z
     quantity: z.number().int().min(1).max(MAX_QUANTITY),
     // A code only; the server looks up what it is worth.
     voucherCode: z.string().max(30).optional(),
+    marketingOptIn: z.boolean().optional(),
   })
   .strict();
 export type CreateIntentRequestInput = z.infer<typeof createIntentRequestSchema>;

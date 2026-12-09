@@ -2,7 +2,7 @@ import 'server-only';
 
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { users } from '@/lib/db/schema';
+import { emailContacts, users } from '@/lib/db/schema';
 import { contactSchema } from '../schemas/checkout.schema';
 import type { User, UserRow } from '../types/checkout.types';
 
@@ -102,7 +102,8 @@ export async function getUserById(userId: string): Promise<User | null> {
 // FR-013 (relocated from 001), SC-007. Clears contact PII, leaves the
 // (persistent, passwordless) record's identity and verified state intact.
 export async function anonymizePii(userId: string): Promise<User> {
-  await requireUserRow(userId);
+  const { email } = await requireUserRow(userId);
+  if (email) await db.delete(emailContacts).where(eq(emailContacts.email, email.toLowerCase()));
   const [row] = await db
     .update(users)
     .set({ email: null, whatsapp: null })

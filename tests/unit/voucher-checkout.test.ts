@@ -17,6 +17,7 @@ vi.mock('@/features/orders', () => ({
   attachPaymentReference: vi.fn(),
   ConflictError: class extends Error {},
 }));
+vi.mock('@/features/marketing/data', () => ({ recordCheckoutContact: async () => {} }));
 vi.mock('@/lib/payments', () => ({ createPaymentIntent, cancelPaymentIntent }));
 
 const { POST } = await import('@/app/api/checkout/create-intent/route');

@@ -335,3 +335,13 @@ Functional smoke test on the live domain:
 | Refund eligibility | `features/admin/domain/refund-policy.ts` |
 | OTP policy | `features/checkout/domain/otp.ts` |
 | Migrations | `drizzle/` |
+
+## Marketing emails
+
+Apply migration `0008_marketing_emails` to the database **before** deploying: the new `orders` columns are read by checkout.
+
+1. Vercel: set `CRON_SECRET` (long random string) and check `ORDER_NOTIFY_EMAIL` (receives campaign tests).
+2. GitHub repository secrets: `SITE_URL` and the same `CRON_SECRET`. The hourly timer is `.github/workflows/emails.yml`.
+3. SendGrid: authenticate the sending domain before sending campaigns.
+
+Timings are in `lib/config/emails.ts`.

@@ -7,6 +7,7 @@ import {
   type OrderConfirmation,
 } from './order-confirmation';
 import { buildRefundRequestEmail, type RefundRequest } from './refund-request';
+import type { EmailContent } from './marketing';
 
 export class EmailSendError extends Error {
   constructor(cause: unknown) {
@@ -92,6 +93,23 @@ export async function sendRefundRequestEmail(
         disposition: 'attachment',
       })),
     });
+  } catch (err) {
+    throw new EmailSendError(err);
+  }
+}
+
+// `unsubscribe` is the contact's unsubscribe page; marketing mail must pass it,
+// which also adds the inbox's own one-click unsubscribe button.
+export async function sendEmail(to: string, content: EmailContent, unsubscribe?: string): Promise<void> {
+  const { fromEmail } = ensureConfigured();
+  const headers = unsubscribe
+    ? {
+        'List-Unsubscribe': `<${unsubscribe.replace('/unsubscribe?', '/api/unsubscribe?')}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      }
+    : undefined;
+  try {
+    await sgMail.send({ to, from: fromEmail, headers, ...content });
   } catch (err) {
     throw new EmailSendError(err);
   }

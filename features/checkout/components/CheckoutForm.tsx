@@ -10,8 +10,8 @@ import { PRODUCT, computeAmount, formatAmountShort } from "@/lib/config/product"
 import { quantityFromParam } from "@/lib/config/checkout";
 import { useSearchParams } from "next/navigation";
 import BundleSelector from "@/components/ui/BundleSelector";
-import { contactSchema, type ContactInput } from "../schemas/checkout.schema";
-import { ApiError, useCreateIntent, useVoucher } from "../hooks/use-checkout";
+import { contactSchema, emailSchema, type ContactInput } from "../schemas/checkout.schema";
+import { ApiError, saveCheckoutContact, useCreateIntent, useVoucher } from "../hooks/use-checkout";
 import VoucherField from "./VoucherField";
 import AddressFields from "./AddressFields";
 import OrderSummary, { LookPhotos } from "./OrderSummary";
@@ -121,6 +121,13 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
   const total = computeAmount(quantity) - discount;
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // undefined until the customer touches the offers box, so a revisit never removes consent.
+  const [marketing, setMarketing] = useState<boolean>();
+
+  function rememberContact(offers = marketing) {
+    const email = emailSchema.safeParse(form.getValues("email"));
+    if (email.success) saveCheckoutContact({ email: email.data, quantity, marketing: offers });
+  }
 
   // The Payment Element's amount must match what the server will charge.
   useEffect(() => {
@@ -177,6 +184,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
         whatsapp: contact.data.whatsapp,
         shippingAddress: address.data,
         quantity,
+        marketingOptIn: marketing,
         ...(voucher && discount > 0 ? { voucherCode: voucher.code } : {}),
       });
     } catch (err) {
@@ -256,7 +264,7 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
                   id="email"
                   type="email"
                   autoComplete="email"
-                  {...register("email")}
+                  {...register("email", { onBlur: () => rememberContact() })}
                   className="co-field font-body"
                 />
                 {errors.email && <p className="text-sm text-danger mt-1">{errors.email.message}</p>}
@@ -276,8 +284,21 @@ function CheckoutFields({ onPaid }: CheckoutFormProps) {
               </div>
             </div>
             <p className="mt-2 font-body text-xs text-leaf-muted">
-              Your order confirmation goes to this email. We use WhatsApp for delivery contact.
+              Your order confirmation goes to this email. We use WhatsApp for delivery contact. If you do not
+              finish checkout, we may email you up to two reminders. Unsubscribe any time.
             </p>
+            <label className="mt-2 flex items-center gap-2 font-body text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={marketing ?? false}
+                onChange={(e) => {
+                  setMarketing(e.target.checked);
+                  rememberContact(e.target.checked);
+                }}
+                className="h-4 w-4 accent-[#0B7A6C]"
+              />
+              Email me offers and discounts
+            </label>
           </section>
 
           <section className="co-card">

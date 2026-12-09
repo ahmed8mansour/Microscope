@@ -57,6 +57,13 @@
       "when": 1796625204939,
       "tag": "0007_vouchers",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796774732328,
+      "tag": "0008_marketing_emails",
+      "breakpoints": true
     }
   ]
 }

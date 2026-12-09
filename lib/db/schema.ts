@@ -90,6 +90,11 @@ export const orders = pgTable(
     paidAt: timestamp('paid_at', { withTimezone: true }),
     // Claimed when the order confirmation email is sent, so it goes out once.
     confirmationSentAt: timestamp('confirmation_sent_at', { withTimezone: true }),
+    // Set once, when the admin first marks the order fulfilled. Orders fulfilled
+    // before this column existed stay null and get no follow-up emails.
+    fulfilledAt: timestamp('fulfilled_at', { withTimezone: true }),
+    shippedEmailSentAt: timestamp('shipped_email_sent_at', { withTimezone: true }),
+    followupEmailSentAt: timestamp('followup_email_sent_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .notNull()
@@ -341,4 +346,24 @@ export const vouchers = pgTable(
     check('vouchers_amount_check', sql`${t.amount} > 0`),
     uniqueIndex('vouchers_source_order_uidx').on(t.sourceOrderId),
   ]
+).enableRLS();
+
+// Email consent and unfinished-checkout state, one row per lowercased address.
+// `id` doubles as the unguessable unsubscribe token.
+// RLS is enabled with no policies: server-only Drizzle access.
+export const emailContacts = pgTable(
+  'email_contacts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    email: text('email').notNull(),
+    marketingOptInAt: timestamp('marketing_opt_in_at', { withTimezone: true }),
+    unsubscribedAt: timestamp('unsubscribed_at', { withTimezone: true }),
+    // Set while a checkout is unfinished; cleared on payment or expiry.
+    checkoutAt: timestamp('checkout_at', { withTimezone: true }),
+    quantity: integer('quantity').notNull().default(1),
+    reminderCount: integer('reminder_count').notNull().default(0),
+    lastReminderAt: timestamp('last_reminder_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('email_contacts_email_uidx').on(t.email)]
 ).enableRLS();

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
   return (
     <article>
       <h1 className="text-h2 font-display mb-2">Privacy Policy</h1>
-      <p className="text-caption text-ink/50 mb-10">Last updated: 5 December 2026</p>
+      <p className="text-caption text-ink/50 mb-10">Last updated: 9 December 2026</p>
 
       <div className="legal-prose">
         <p>
@@ -49,6 +49,21 @@ export default function PrivacyPage() {
           <strong>We never sell your personal information</strong>. We use it to
           run the store, fulfil your order, and measure and improve our
           advertising as described below.
+        </p>
+
+        <h2>Emails we send</h2>
+        <ul>
+          <li>Emails about an order you placed, such as the confirmation and the shipping notice.</li>
+          <li>A check-in about two weeks after your order is sent.</li>
+          <li>
+            If you enter your email at checkout and do not finish, we save it and may send up to two
+            reminders.
+          </li>
+          <li>Offers and discounts, only if you tick the box at checkout.</li>
+        </ul>
+        <p>
+          Check-ins, reminders and offers have an unsubscribe link. They are sent through our email
+          provider, SendGrid.
         </p>
 
         <h2>Refund requests</h2>

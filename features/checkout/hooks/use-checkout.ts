@@ -42,12 +42,18 @@ export function useCreateIntent() {
       shippingAddress: ShippingAddressInput;
       quantity: number;
       voucherCode?: string;
+      marketingOptIn?: boolean;
     }) =>
       postJson<{ clientSecret: string; orderId: string; paymentIntentId: string }>(
         "/api/checkout/create-intent",
         input
       ),
   });
+}
+
+// Fire-and-forget: remembering the address must never disturb checkout.
+export function saveCheckoutContact(input: { email: string; quantity: number; marketing?: boolean }) {
+  postJson("/api/checkout/lead", input).catch(() => {});
 }
 
 export function useVoucher(code: string) {

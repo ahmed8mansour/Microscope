@@ -122,7 +122,7 @@ export default function FulfillmentPanel({
             ? 'Saving…'
             : fulfilled
               ? 'Update supplier refs'
-              : 'Record refs & mark fulfilled'}
+              : 'Mark fulfilled & email customer'}
         </button>
         {fulfill.isError && (
           <p className="text-sm text-danger">{(fulfill.error as Error).message}</p>

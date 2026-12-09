@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { href: '/admin', label: 'Overview' },
   { href: '/admin/orders', label: 'Orders' },
   { href: '/admin/analytics', label: 'Analytics' },
+  { href: '/admin/marketing', label: 'Emails' },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

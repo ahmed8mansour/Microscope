@@ -264,7 +264,7 @@ export async function markFulfilled(orderId: string): Promise<Order> {
   }
   const [row] = await db
     .update(orders)
-    .set({ fulfilled: true })
+    .set({ fulfilled: true, fulfilledAt: new Date() })
     .where(eq(orders.id, orderId))
     .returning();
   return toOrder(row);

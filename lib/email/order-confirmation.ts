@@ -21,7 +21,7 @@ export interface OrderConfirmation {
   voucher?: { code: string; amount: number; targetQuantity: number; expiresAt: Date } | null;
 }
 
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -67,26 +67,37 @@ export function buildOwnerNotificationEmail(
 
 // Public web address used for images and links inside emails. Set SITE_URL to
 // the custom domain once it is live.
-const SITE_URL = (process.env.SITE_URL ?? 'https://microscope-pi.vercel.app').replace(/\/$/, '');
+export const SITE_URL = (process.env.SITE_URL ?? 'https://microscope-pi.vercel.app').replace(/\/$/, '');
 
 const DELIVERY_NOTE = 'We will keep you updated about your delivery.';
 
-const GREEN = '#2D4A3A';
-const INK = '#1B1B1B';
-const PAPER = '#EFEAD8';
-const CARD = '#FBF8EF';
-const LINE = '#DDD7C3';
-const HEAD = "Georgia,'Times New Roman',serif";
-const BODY = "'Helvetica Neue',Arial,sans-serif";
+export const GREEN = '#2D4A3A';
+export const INK = '#1B1B1B';
+export const PAPER = '#EFEAD8';
+export const CARD = '#FBF8EF';
+export const LINE = '#DDD7C3';
+export const HEAD = "Georgia,'Times New Roman',serif";
+export const BODY = "'Helvetica Neue',Arial,sans-serif";
 
 function firstName(address: OrderConfirmation['address']): string {
   return address?.recipientName.trim().split(/\s+/)[0] ?? '';
 }
 
-function adventure(file: string, title: string, idea: string): string {
+export function adventure(file: string, title: string, idea: string): string {
   return `<td width="33%" valign="top" style="padding:0 6px;font:13px/1.4 ${BODY};color:${INK}">
     <img src="${SITE_URL}/images/email/${file}.jpg" width="170" alt="" style="display:block;width:100%;height:auto;border-radius:10px;margin-bottom:6px">
     <b>${title}</b><br>${idea}</td>`;
+}
+
+// Delivery steps, highlighted up to `step` (0 = order placed).
+export function progressBar(step: number): string {
+  const cells = ['Order placed', 'Shipped', 'On its way', 'Delivered']
+    .map(
+      (label, i) => `<td width="25%" align="center" style="padding:0 3px;font:12px/1.3 ${BODY};color:${i <= step ? INK : '#777'};${i === step ? 'font-weight:600' : ''}">
+        <div style="height:6px;border-radius:3px;background:${i <= step ? GREEN : LINE};margin-bottom:8px;font-size:0;line-height:0">&nbsp;</div>${label}</td>`
+    )
+    .join('');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cells}</tr></table>`;
 }
 
 export function buildOrderConfirmationEmail(order: OrderConfirmation) {
@@ -134,13 +145,6 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
     `Questions? Message us on WhatsApp: ${order.supportUrl}`,
   ].join('\n');
 
-  const progress = ['Order placed', 'Shipped', 'On its way', 'Delivered']
-    .map(
-      (label, i) => `<td width="25%" align="center" style="padding:0 3px;font:12px/1.3 ${BODY};color:${i === 0 ? INK : '#777'};${i === 0 ? 'font-weight:600' : ''}">
-        <div style="height:6px;border-radius:3px;background:${i === 0 ? GREEN : LINE};margin-bottom:8px;font-size:0;line-height:0">&nbsp;</div>${label}</td>`
-    )
-    .join('');
-
   const row = (left: string, right: string, bold = false) =>
     `<tr><td style="padding:7px 0;border-bottom:1px dashed ${LINE};font:${bold ? '700 ' : ''}15px/1.4 ${BODY};color:${INK}">${left}</td>
      <td align="right" style="padding:7px 0 7px 12px;border-bottom:1px dashed ${LINE};font:${bold ? '700 ' : ''}15px/1.4 ${BODY};color:${INK}">${right}</td></tr>`;
@@ -168,7 +172,7 @@ export function buildOrderConfirmationEmail(order: OrderConfirmation) {
     <img src="${SITE_URL}/images/email/product.png" width="190" alt="The Field Microscope" style="display:block;width:190px;height:auto;margin:10px auto 0;padding-bottom:22px">
   </td></tr>
   <tr><td style="padding:24px 32px 0">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${progress}</tr></table>
+    ${progressBar(0)}
     <p style="margin:10px 0 0;text-align:center;font:13px/1.4 ${BODY};color:#555">${escapeHtml(SHIPPING_LABEL)} · ${DELIVERY_NOTE}</p>
   </td></tr>
   <tr><td style="padding:18px 32px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${CARD};border:1px solid ${LINE};border-radius:14px"><tr><td style="padding:12px 20px">

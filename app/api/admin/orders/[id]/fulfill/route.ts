@@ -7,6 +7,7 @@ import {
   NotFoundError,
   NotFulfillableError,
 } from '@/features/orders';
+import { sendShippedOnce } from '@/features/marketing/service';
 import { fulfillRequestSchema } from '@/features/admin/schemas/fulfill.schema';
 import { requireAdmin } from '../../../_lib/guard';
 import { errorResponse } from '../../../_lib/respond';
@@ -48,6 +49,8 @@ export async function POST(
     }
     if (shouldFulfill) {
       await markFulfilled(id);
+      // The timer retries a failed send, so it never blocks fulfilment.
+      await sendShippedOnce(id).catch((err) => console.error('[emails] shipping email failed:', err));
     }
     const order = await getOrderById(id);
     if (!order) {
