@@ -10,6 +10,7 @@ export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 const campaignSchema = z.object({
+  look: z.enum(['christmas', 'summer', 'camp']),
   subject: z.string().trim().min(1).max(150),
   heading: z.string().trim().min(1).max(100),
   message: z.string().trim().min(1).max(3000),

@@ -43,7 +43,7 @@ describe('email content', () => {
   it('escapes admin and supplier text', () => {
     const evil = '<script>x</script>';
     const campaign = buildCampaignEmail(
-      { subject: evil, heading: evil, message: evil, buttonLabel: evil, buttonUrl: 'https://x.test' },
+      { look: 'summer', subject: evil, heading: evil, message: evil, buttonLabel: evil, buttonUrl: 'https://x.test' },
       links.supportUrl,
       links.unsubscribe
     );

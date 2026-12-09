@@ -78,7 +78,7 @@ describe.skipIf(!hasDb)('scheduled and campaign emails', () => {
     expect(mine(subjects())).toEqual([`${buyer}: Has your Field Microscope arrived?`]);
 
     // Campaigns reach opted-in addresses until they unsubscribe.
-    const campaign = { subject: 'Sale', heading: 'Sale', message: 'Hi', buttonLabel: 'Go', buttonUrl: 'https://x.test' };
+    const campaign = { look: 'camp' as const, subject: 'Sale', heading: 'Sale', message: 'Hi', buttonLabel: 'Go', buttonUrl: 'https://x.test' };
     send.mockClear();
     await sendCampaign(campaign);
     expect(mine(subjects())).toEqual([`${left}: Sale`]);

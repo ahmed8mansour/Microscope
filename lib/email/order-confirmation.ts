@@ -93,7 +93,7 @@ export function adventure(file: string, title: string, idea: string): string {
 export function progressBar(step: number): string {
   const cells = ['Order placed', 'Shipped', 'On its way', 'Delivered']
     .map(
-      (label, i) => `<td width="25%" align="center" style="padding:0 3px;font:12px/1.3 ${BODY};color:${i <= step ? INK : '#777'};${i === step ? 'font-weight:600' : ''}">
+      (label, i) => `<td width="25%" align="center" valign="top" style="padding:0 3px;font:12px/1.3 ${BODY};color:${i <= step ? INK : '#777'};${i === step ? 'font-weight:600' : ''}">
         <div style="height:6px;border-radius:3px;background:${i <= step ? GREEN : LINE};margin-bottom:8px;font-size:0;line-height:0">&nbsp;</div>${label}</td>`
     )
     .join('');

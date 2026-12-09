@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { buildCampaignEmail, type Campaign } from '@/lib/email/marketing';
+import { buildCampaignEmail, CAMPAIGN_LOOKS, type Campaign, type CampaignLook } from '@/lib/email/marketing';
 
 const START: Campaign = {
+  look: 'christmas',
   subject: 'A little something for your next explorer',
   heading: 'A new offer from the field.',
   message: 'Write your offer here.\n\nSay what it is and when it ends.',
@@ -11,7 +12,7 @@ const START: Campaign = {
   buttonUrl: 'https://microscope-pi.vercel.app/checkout',
 };
 
-const FIELDS: [keyof Campaign, string][] = [
+const FIELDS: [Exclude<keyof Campaign, 'look'>, string][] = [
   ['subject', 'Subject'],
   ['heading', 'Headline'],
   ['message', 'Message (blank line = new paragraph)'],
@@ -56,6 +57,20 @@ export default function CampaignComposer() {
   return (
     <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
       <article className="admin-card grid gap-3 p-5 sm:p-6">
+        <label className="block">
+          <span className="ledger-label">Look</span>
+          <select
+            value={campaign.look}
+            onChange={(e) => setCampaign({ ...campaign, look: e.target.value as CampaignLook })}
+            className={INPUT}
+          >
+            {Object.entries(CAMPAIGN_LOOKS).map(([key, look]) => (
+              <option key={key} value={key}>
+                {look.label}
+              </option>
+            ))}
+          </select>
+        </label>
         {FIELDS.map(([key, label]) => (
           <label key={key} className="block">
             <span className="ledger-label">{label}</span>
