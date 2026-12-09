@@ -36,9 +36,7 @@ function heroImage(hero: Hero): string {
   if (hero === 'product') {
     return `<img src="${SITE_URL}/images/email/product.png" width="170" alt="The Field Microscope" style="display:block;width:170px;height:auto;margin:10px auto 0;padding-bottom:22px">`;
   }
-  // The photos are AI-generated, so each one says so.
-  return `<img src="${SITE_URL}/images/email/hero-${hero.photo}.jpg" width="600" alt="${hero.alt}" style="display:block;width:100%;height:auto;margin-top:22px">
-    <div style="background:${PAPER};padding:4px 12px 0;text-align:right;font:11px/1.4 ${BODY};color:#777">AI illustration</div>`;
+  return `<img src="${SITE_URL}/images/email/hero-${hero.photo}.jpg" width="600" alt="${hero.alt}" style="display:block;width:100%;height:auto;margin-top:22px">`;
 }
 
 function button(label: string, url: string, color = GREEN): string {
