@@ -9,14 +9,14 @@ import {
 
 describe('product config (feature 005 unit price × quantity)', () => {
   it('exposes a unit amount (not a per-order total)', () => {
-    expect(PRODUCT.unitAmount).toBe(7900);
+    expect(PRODUCT.unitAmount).toBe(5900);
     expect(PRODUCT.currency).toBe('AUD');
   });
 
   it('charges the bundle price for 1, 2 and 3 microscopes', () => {
-    expect([1, 2, 3].map(computeAmount)).toEqual([7900, 13900, 17900]);
-    expect([1, 2, 3].map(computeDiscount)).toEqual([0, 1900, 5800]);
-    expect(computeSubtotal(3)).toBe(23700);
+    expect([1, 2, 3].map(computeAmount)).toEqual([5900, 9900, 14900]);
+    expect([1, 2, 3].map(computeDiscount)).toEqual([0, 1900, 2800]);
+    expect(computeSubtotal(3)).toBe(17700);
   });
 
   it.each([0, 4, 100, 2.5])('has no price for quantity %p', (bad) => {

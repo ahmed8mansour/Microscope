@@ -53,14 +53,14 @@ describe('create-intent with a voucher', () => {
   it('charges the bundle price less the voucher', async () => {
     const res = await POST(request({ voucherCode: 'FM-ABCD-2345' }));
     expect(res.status).toBe(200);
-    expect(createOrder).toHaveBeenCalledWith(expect.objectContaining({ amount: 12900 }));
-    expect(createPaymentIntent).toHaveBeenCalledWith(expect.objectContaining({ amount: 12900 }));
+    expect(createOrder).toHaveBeenCalledWith(expect.objectContaining({ amount: 8900 }));
+    expect(createPaymentIntent).toHaveBeenCalledWith(expect.objectContaining({ amount: 8900 }));
     expect(holdVoucher).toHaveBeenCalledWith(expect.objectContaining({ code: 'FM-ABCD-2345' }), 'order-1');
   });
 
   it('charges full price without one', async () => {
     await POST(request({}));
-    expect(createOrder).toHaveBeenCalledWith(expect.objectContaining({ amount: 13900 }));
+    expect(createOrder).toHaveBeenCalledWith(expect.objectContaining({ amount: 9900 }));
     expect(openVoucher).not.toHaveBeenCalled();
   });
 

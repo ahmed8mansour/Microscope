@@ -47,7 +47,7 @@ describe('buildOrderConfirmationEmail', () => {
     const mail = buildOrderConfirmationEmail({ ...order, voucher });
     for (const body of [mail.html, mail.text]) {
       expect(body).toContain('FM-ABCD-2345');
-      expect(body).toContain('$164 AUD');
+      expect(body).toContain('$134 AUD');
       expect(body).toContain('6 January 2027');
       expect(body).toContain('qty=3');
     }
